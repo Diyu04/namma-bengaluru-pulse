@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Namma Bengaluru Pulse — Civic, Namma Metro &amp; BBMP Budget Explorer</title>
-  <meta name="description" content="Interactive Bengaluru open-data explorer: 33.8M BMRCL Namma Metro RTI station trips, ₹19,927 Cr BBMP Budget 2025-26, IISc 80 groundwater-stressed wards, and a Zero-Key Civic AI Analyst." />
+  <title>Namma Bengaluru Pulse — Civic, Namma Metro &amp; BBMP Budget Atlas</title>
+  <meta name="description" content="Interactive Bengaluru open-data atlas: 33.8M BMRCL Namma Metro RTI station trips, ₹19,927 Cr BBMP Budget 2025-26, IISc 80 groundwater-stressed wards, and a Zero-Key Civic AI Analyst." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <link rel="stylesheet" href="./styles.css" />
@@ -16,18 +16,18 @@
 <body>
   <div id="error-banner" class="error-banner hidden" role="alert"></div>
 
-  <!-- Top Editorial Masthead -->
+  <!-- Translucent Glass Navbar -->
   <header class="masthead">
     <div class="container masthead-inner">
-      <div class="brand">
+      <a href="#" class="brand">
         <span class="brand-dot-trio" aria-hidden="true">
           <i class="dot-purple"></i><i class="dot-green"></i><i class="dot-yellow"></i>
         </span>
         <div>
           <div class="brand-title">Namma Bengaluru Pulse</div>
-          <div class="brand-sub">Open Civic Atlas · RTI + Municipal Finance + Groundwater</div>
+          <div class="brand-sub">Civic Intelligence Atlas · Open Public Data</div>
         </div>
-      </div>
+      </a>
       <nav class="top-nav" aria-label="Primary sections">
         <a href="#metro-section">Metro Map</a>
         <a href="#budget-section">BBMP Budget</a>
@@ -38,90 +38,113 @@
   </header>
 
   <main>
-    <!-- Hero Data Story -->
+    <!-- Cinematic Midnight Hero -->
     <section class="hero">
-      <div class="container">
-        <div class="hero-kicker">100% REAL PUBLIC DATA · ZERO FABRICATED NUMBERS</div>
-        <h1 class="hero-title">How Bengaluru Actually Moves, Spends, and Runs Out of Water</h1>
-        <p class="hero-lead">
-          An interactive civic intelligence atlas uniting <strong>33.84 million BMRCL RTI hourly metro boardings</strong> across all 83 operational stations, the <strong>₹19,927 Cr BBMP Budget 2025–26</strong> (and its ₹73,600 Cr off-budget shadow), and <strong>IISc’s 80 critically groundwater-stressed wards</strong>.
-        </p>
+      <div class="hero-glow hero-glow-purple" aria-hidden="true"></div>
+      <div class="hero-glow hero-glow-green" aria-hidden="true"></div>
 
-        <!-- 4 Headline KPI Cards -->
-        <div class="kpi-grid">
-          <article class="kpi-card">
-            <div class="kpi-label">BMRCL RTI Station Entries</div>
-            <div id="kpi-metro-entries" class="kpi-value">—</div>
-            <div id="kpi-metro-sub" class="kpi-sub">Loading verified data…</div>
-          </article>
-          <article class="kpi-card">
-            <div class="kpi-label">Purple vs Green Line Share</div>
-            <div id="kpi-line-share" class="kpi-value">—</div>
-            <div id="kpi-line-sub" class="kpi-sub">Loading verified data…</div>
-          </article>
-          <article class="kpi-card">
-            <div class="kpi-label">BBMP Budget 2025–26 (BE)</div>
-            <div id="kpi-budget-total" class="kpi-value">—</div>
-            <div id="kpi-budget-sub" class="kpi-sub">Loading verified data…</div>
-          </article>
-          <article class="kpi-card">
-            <div class="kpi-label">IISc Critical Water Wards</div>
-            <div id="kpi-water-wards" class="kpi-value">—</div>
-            <div id="kpi-water-sub" class="kpi-sub">Loading verified data…</div>
-          </article>
+      <div class="container">
+        <div class="hero-split">
+          <div class="hero-copy">
+            <div class="live-badge">
+              <span class="pulse-dot" aria-hidden="true"></span>
+              100% REAL PUBLIC DATA · BMRCL RTI + BBMP + IISC
+            </div>
+            <h1 class="hero-title">
+              Bengaluru’s Civic Pulse, <span class="title-accent">Mapped.</span>
+            </h1>
+            <p class="hero-lead">
+              Explore <strong>33.84M hourly Namma Metro RTI boardings</strong> across all 83 stations, audit the <strong>₹19,927 Cr BBMP Budget 2025–26</strong> (plus its ₹73,600 Cr off-budget SPV shadow), and overlay <strong>IISc’s 80 critically groundwater-stressed wards</strong>.
+            </p>
+            <div class="hero-actions">
+              <a href="#metro-section" class="btn-glow">Explore Live Bengaluru Map</a>
+              <a href="#analyst-section" class="btn-glass">Ask Civic AI Analyst →</a>
+            </div>
+          </div>
+
+          <!-- 2x2 Glowing Telemetry Bento Grid -->
+          <div class="kpi-bento">
+            <article class="kpi-card kpi-purple">
+              <div class="kpi-label">BMRCL RTI Entries</div>
+              <div id="kpi-metro-entries" class="kpi-value">—</div>
+              <div id="kpi-metro-sub" class="kpi-sub">Loading verified data…</div>
+            </article>
+            <article class="kpi-card kpi-green">
+              <div class="kpi-label">Purple vs Green Share</div>
+              <div id="kpi-line-share" class="kpi-value">—</div>
+              <div id="kpi-line-sub" class="kpi-sub">Loading verified data…</div>
+            </article>
+            <article class="kpi-card kpi-sky">
+              <div class="kpi-label">BBMP FY 2025–26 (BE)</div>
+              <div id="kpi-budget-total" class="kpi-value">—</div>
+              <div id="kpi-budget-sub" class="kpi-sub">Loading verified data…</div>
+            </article>
+            <article class="kpi-card kpi-crimson">
+              <div class="kpi-label">IISc Critical Water Wards</div>
+              <div id="kpi-water-wards" class="kpi-value">—</div>
+              <div id="kpi-water-sub" class="kpi-sub">Loading verified data…</div>
+            </article>
+          </div>
         </div>
 
-        <!-- 3 Surprising Real Data Story Cards -->
+        <!-- 3 Giant-Metric Viral Discovery Cards -->
         <div class="stories-grid" aria-label="Three surprising discoveries">
           <button type="button" id="story-card-metro" class="story-card story-purple">
-            <div class="story-tag">01 · METRO SURPRISE</div>
-            <h3>Benniganahalli is #2 — beating Indiranagar &amp; MG Road</h3>
-            <p>ORR feeder Benniganahalli averages <strong>26,055 daily entries</strong> (19–24% ahead of Indiranagar &amp; MG Road), while Sri Sathya Sai Hospital sees a <strong>10.56× morning job-hub surge</strong>.</p>
-            <span class="story-link">Inspect Benniganahalli on map →</span>
+            <div class="story-top-row">
+              <span class="story-tag">01 · METRO SHOCK</span>
+              <span class="story-arrow">Inspect →</span>
+            </div>
+            <div class="story-big-num text-purple">#2 Benniganahalli</div>
+            <h3>Beats Indiranagar &amp; MG Road by 19–24%</h3>
+            <p>ORR feeder Benniganahalli draws <strong>26,055 entries/day</strong>, while Sri Sathya Sai Hospital sees a <strong>10.56× morning exit surge</strong> (7–10 AM).</p>
           </button>
 
           <button type="button" id="story-card-budget" class="story-card story-red">
-            <div class="story-tag">02 · BUDGET SHOCK</div>
-            <h3>Urban Forestry (₹51.69 Cr) gets less than Street Dogs (₹60 Cr)</h3>
-            <p>Public Works takes <strong>72% (₹14,250 Cr)</strong> and Forestry just <strong>0.3%</strong> — while <strong>₹73,600 Cr</strong> (3.7× the city budget) in tunnel &amp; flyover mega-projects sits off-budget in an SPV.</p>
-            <span class="story-link">Explore BBMP 2025–26 Budget →</span>
+            <div class="story-top-row">
+              <span class="story-tag">02 · BUDGET AUDIT</span>
+              <span class="story-arrow">Explore →</span>
+            </div>
+            <div class="story-big-num text-crimson">0.3% Forestry</div>
+            <h3>₹51.69 Cr for Trees vs ₹60 Cr for Street Dogs</h3>
+            <p>Public Works takes <strong>72% (₹14,250 Cr)</strong> while <strong>₹73,600 Cr</strong> (3.7× the annual budget) in tunnel &amp; flyover projects sits off-budget in an SPV.</p>
           </button>
 
           <button type="button" id="story-card-water" class="story-card story-teal">
-            <div class="story-tag">03 · GROUNDWATER MYTH</div>
-            <h3>West &amp; North Bengaluru hold 58.8% of IISc stress wards</h3>
-            <p>Contrary to East-only narratives, <strong>West (26) + North (21)</strong> account for <strong>47 of 80</strong> critically over-extracted wards vs just <strong>10 wards (12.5%) in East Bengaluru</strong>.</p>
-            <span class="story-link">Overlay 80 wards on Metro map →</span>
+            <div class="story-top-row">
+              <span class="story-tag">03 · WATER MYTH</span>
+              <span class="story-arrow">Overlay →</span>
+            </div>
+            <div class="story-big-num text-teal">58.8% West+North</div>
+            <h3>47 of 80 Critical Wards Aren’t in East Bengaluru</h3>
+            <p>IISc’s Jan 2025 report flags <strong>West (26) + North (21)</strong> as the epicenter of groundwater stress vs just <strong>10 wards (12.5%) in East</strong>.</p>
           </button>
         </div>
       </div>
     </section>
 
-    <!-- SECTION 1: NAMMA METRO MAP & CONGESTION PULSE -->
+    <!-- SECTION 1: DARK BENGALURU MAP COMMAND CENTER -->
     <section id="metro-section" class="band">
       <div class="container">
         <div class="section-header">
           <div>
             <div class="section-kicker">BMRCL RTI (AUG–SEP 2025) · 83 STATIONS · OFFICIAL GTFS</div>
-            <h2 class="section-title">Namma Metro Station Congestion &amp; Civic Map</h2>
-            <p class="section-desc">Circle size reflects average daily boardings across 48 RTI days. Click any station to inspect its 24-hour entry/exit tidal curve, or overlay IISc’s 80 groundwater-stressed wards.</p>
+            <h2 class="section-title">Live Namma Metro &amp; Groundwater Stress Atlas</h2>
+            <p class="section-desc">Nodes are sized by real daily RTI boardings and colored by line. Click any station to inspect its 24-hour entry/exit tidal rhythm, or toggle IISc’s 80 critical water wards.</p>
           </div>
-          <!-- 3-Way Map Layer Toggle -->
           <div class="segmented-control" role="group" aria-label="Map layer toggle">
-            <button type="button" class="seg-btn active" data-layer-mode="metro">Namma Metro (83)</button>
-            <button type="button" class="seg-btn" data-layer-mode="both">Overlay Both</button>
+            <button type="button" class="seg-btn" data-layer-mode="metro">Namma Metro (83)</button>
+            <button type="button" class="seg-btn active" data-layer-mode="both">Overlay Both</button>
             <button type="button" class="seg-btn" data-layer-mode="water">IISc Water Wards (80)</button>
           </div>
         </div>
 
-        <!-- Filter Bar -->
         <div class="filter-bar">
           <div class="line-filters" role="group" aria-label="Filter stations by line">
             <button type="button" class="chip-btn active" data-line-filter="all">All Lines (83)</button>
             <button type="button" class="chip-btn chip-purple" data-line-filter="purple">Purple (37)</button>
             <button type="button" class="chip-btn chip-green" data-line-filter="green">Green (32)</button>
             <button type="button" class="chip-btn chip-yellow" data-line-filter="yellow">Yellow (16)</button>
-            <button type="button" class="chip-btn" data-line-filter="interchange">Interchanges (2)</button>
+            <button type="button" class="chip-btn chip-sky" data-line-filter="interchange">Interchanges (2)</button>
           </div>
           <div class="filter-right">
             <select id="profile-filter" class="select-input" aria-label="Filter by commuter profile">
@@ -133,29 +156,28 @@
           </div>
         </div>
 
-        <!-- Map + Live Station Inspector -->
         <div class="map-split">
           <div class="map-card">
             <div id="bengaluru-map" class="map-canvas" aria-label="Interactive Bengaluru Namma Metro and IISc Groundwater Map"></div>
             <div class="map-legend">
-              <span><i class="leg-dot" style="background:#7B2CBF"></i> Purple Line</span>
-              <span><i class="leg-dot" style="background:#15803D"></i> Green Line</span>
-              <span><i class="leg-dot" style="background:#CA8A04"></i> Yellow Line</span>
-              <span><i class="leg-dot" style="background:#0F172A"></i> Interchange</span>
+              <span><i class="leg-dot" style="background:#C084FC;box-shadow:0 0 8px #A855F7"></i> Purple Line</span>
+              <span><i class="leg-dot" style="background:#34D399;box-shadow:0 0 8px #10B981"></i> Green Line</span>
+              <span><i class="leg-dot" style="background:#FACC15;box-shadow:0 0 8px #EAB308"></i> Yellow Line</span>
+              <span><i class="leg-dot" style="background:#F8FAFC;box-shadow:0 0 8px #38BDF8"></i> Interchange</span>
               <span><i class="leg-ring"></i> IISc Critical Water Ward</span>
             </div>
           </div>
 
           <aside class="inspector-card" aria-label="Selected station telemetry">
             <div class="inspector-header">
-              <span class="mini-label">LIVE STATION INSPECTOR</span>
+              <span class="mini-label">STATION TELEMETRY</span>
               <div id="quick-station-strip" class="quick-station-strip"></div>
             </div>
             <div id="station-inspector-body" class="inspector-body"></div>
           </aside>
         </div>
 
-        <!-- 3 Metro Analytics Charts -->
+        <!-- 3 Metro Charts -->
         <div class="charts-grid-3">
           <article class="chart-card">
             <div class="chart-kicker">SEPTEMBER 2025 · ALL 3 LINES ACTIVE</div>
@@ -167,19 +189,19 @@
           <article class="chart-card">
             <div class="chart-kicker">48-DAY HOURLY AGGREGATE</div>
             <h3>6 PM Beats 9 AM as Peak Crush Hour</h3>
-            <p class="chart-note">18:00–19:00 draws 9.84% of all daily rides (3.33M entries), edging out the 9 AM morning surge (9.18%).</p>
+            <p class="chart-note">18:00–19:00 draws 9.84% of all daily rides (3.33M entries), edging out the 9 AM morning rush (9.18%).</p>
             <div class="canvas-box-md"><canvas id="chart-system-hourly"></canvas></div>
           </article>
 
           <article class="chart-card">
-            <div class="chart-kicker">512-DAY BMRCL TRACKER (OCT 2024 – DEC 2026)</div>
+            <div class="chart-kicker">512-DAY TRACKER (OCT 2024 – DEC 2026)</div>
             <h3>NCMC Surged 35.9× &amp; 45 Days Hit 1M+</h3>
-            <p class="chart-note">Peak daily ridership reached 1,187,825 (Aug 14, 2026); NCMC jumped from 7,444 to 267,159/day.</p>
+            <p class="chart-note">All-time daily peak reached 1,187,825 (Aug 14, 2026); NCMC grew from 7,444 to 267,159/day.</p>
             <div class="canvas-box-md"><canvas id="chart-ticketing"></canvas></div>
           </article>
         </div>
 
-        <!-- Searchable 83-Station Explorer Table -->
+        <!-- Searchable 83-Station Table -->
         <div class="table-card">
           <div class="table-toolbar">
             <div>
@@ -187,7 +209,7 @@
               <div id="stations-count-label" class="table-count">Loading…</div>
             </div>
             <div class="table-controls">
-              <input id="station-search" type="search" class="search-input" placeholder="Search station or code (e.g. Indiranagar, BYPH)…" aria-label="Search metro stations" />
+              <input id="station-search" type="search" class="search-input" placeholder="Search station or code (e.g. Indiranagar, JTPM)…" aria-label="Search metro stations" />
               <select id="station-sort" class="select-input" aria-label="Sort stations">
                 <option value="avg_daily_entries:desc">Sort: Busiest First</option>
                 <option value="avg_daily_entries:asc">Sort: Quietest First</option>
@@ -219,35 +241,52 @@
       </div>
     </section>
 
-    <!-- SECTION 2: BBMP BUDGET 2025-26 EXPLORER -->
-    <section id="budget-section" class="band band-alt">
+    <!-- SECTION 2: BBMP BUDGET 2025-26 -->
+    <section id="budget-section" class="band band-elevated">
       <div class="container">
         <div class="section-header">
           <div>
             <div class="section-kicker">BBMP BUDGET BOOKS FY 2019–20 TO FY 2025–26 · JANAAGRAHA AUDIT</div>
             <h2 class="section-title">BBMP Budget 2025–26: ₹19,927 Cr On-Book, ₹73,600 Cr Off-Book</h2>
-            <p class="section-desc">Tabled in Bengaluru’s 5th consecutive year without an elected council. Capital works jump +76% YoY, while non-tax revenues (Premium FAR &amp; ads) overtake Property Tax for the first time.</p>
+            <p class="section-desc">Bengaluru’s 5th straight budget without an elected municipal council. Capital works jump +76% YoY, while untested non-tax fees overtake Property Tax for the first time.</p>
           </div>
         </div>
 
-        <!-- Visual Scale Comparison Strip -->
-        <div class="scale-banner">
-          <div class="scale-row">
-            <div class="scale-meta">
-              <span class="bold">BBMP FY 2025–26 Annual Outlay</span>
-              <span class="mono bold">₹19,927 Cr</span>
-            </div>
-            <div class="scale-track">
-              <div class="scale-bar bar-ink" style="width: 27%"></div>
-            </div>
+        <!-- Visual Proportional Ribbon: Where Every ₹100 Goes -->
+        <div class="ribbon-card">
+          <div class="ribbon-head">
+            <span class="mini-label">WHERE EVERY ₹100 OF BBMP’S BUDGET GOES (FY 2025–26 BE)</span>
+            <span class="mono ribbon-note">Public Works 72% · SWM 12% · All Other Civic Depts 16% · Urban Forestry 0.3%</span>
           </div>
-          <div class="scale-row">
-            <div class="scale-meta">
-              <span class="bold">Off-Budget SPV Transport Mega-Projects (Tunnels, Flyovers, White-Topping)</span>
-              <span class="mono bold text-crimson">₹73,600 Cr (3.7× Annual Budget)</span>
+          <div class="prop-ribbon" role="img" aria-label="Proportional bar showing Public Works 72 percent, Solid Waste Management 12 percent, General Admin 4 percent, Social Welfare 4 percent, Health 3 percent, Revenue 3 percent, Horticulture 2 percent, Education 1 percent, Urban Forestry 0.3 percent">
+            <div class="prop-seg seg-pw" style="width:72%" title="Public Works: 72% (₹14,249.98 Cr)"><span>Public Works · 72%</span></div>
+            <div class="prop-seg seg-swm" style="width:12%" title="Solid Waste Management: 12%"><span>SWM · 12%</span></div>
+            <div class="prop-seg seg-soc" style="width:8%" title="General Admin (4%) + Social Welfare (4%)"><span>8%</span></div>
+            <div class="prop-seg seg-hlth" style="width:6%" title="Public Health (3%) + Revenue (3%)"><span>6%</span></div>
+            <div class="prop-seg seg-other" style="width:1.7%" title="Horticulture + Town Planning + Education"></div>
+            <div class="prop-seg seg-for" style="width:0.3%" title="Urban Forestry: 0.3% (₹51.69 Cr)"></div>
+          </div>
+
+          <div class="scale-divider"></div>
+
+          <div class="scale-pair">
+            <div class="scale-row">
+              <div class="scale-meta">
+                <span>BBMP Annual Municipal Budget (FY 2025–26)</span>
+                <span class="mono bold text-sky">₹19,927 Cr</span>
+              </div>
+              <div class="scale-track">
+                <div class="scale-bar bar-sky" style="width: 27%"></div>
+              </div>
             </div>
-            <div class="scale-track">
-              <div class="scale-bar bar-crimson" style="width: 100%"></div>
+            <div class="scale-row">
+              <div class="scale-meta">
+                <span>Off-Budget SPV Transport Mega-Projects (Tunnels, Flyovers, White-Topping)</span>
+                <span class="mono bold text-crimson">₹73,600 Cr · 3.7× Annual Budget</span>
+              </div>
+              <div class="scale-track">
+                <div class="scale-bar bar-crimson" style="width: 100%"></div>
+              </div>
             </div>
           </div>
         </div>
@@ -265,26 +304,26 @@
             <div class="chart-header-inline">
               <div>
                 <div class="chart-kicker">7-YEAR FISCAL AUDIT (2019–20 A → 2025–26 BE)</div>
-                <h3>Receipts Surge &amp; OSR Composition Flip</h3>
+                <h3>Receipts Surge &amp; OSR Flip</h3>
               </div>
               <div class="mini-toggle" role="group" aria-label="Receipts chart view">
                 <button type="button" class="mini-btn active" data-receipts-mode="total">Total</button>
                 <button type="button" class="mini-btn" data-receipts-mode="osr">OSR Flip</button>
               </div>
             </div>
-            <p class="chart-note">Property Tax dropped from 69% to 40% of OSR as BBMP projects ₹2,700 Cr from new FAR &amp; Ad fees despite a 23% historical receipts miss.</p>
+            <p class="chart-note">Property Tax fell from 69% to 40% of OSR as BBMP bets ₹2,700 Cr on new FAR &amp; Ad fees despite a 23% avg receipts miss.</p>
             <div class="canvas-box-lg"><canvas id="chart-bbmp-receipts"></canvas></div>
           </article>
 
           <article class="chart-card">
             <div class="chart-kicker">SPECIAL PURPOSE VEHICLE (OFF-BUDGET)</div>
-            <h3>₹73,600 Cr Mega-Projects Breakdown</h3>
-            <p class="chart-note">Urban vehicular tunnels alone (₹42,000 Cr) exceed twice BBMP’s entire annual municipal budget.</p>
+            <h3>₹73,600 Cr Mega-Projects Shadow</h3>
+            <p class="chart-note">Urban vehicular tunnels alone (₹42,000 Cr) exceed 2.1× BBMP’s entire annual budget.</p>
             <div class="canvas-box-lg"><canvas id="chart-bbmp-spv"></canvas></div>
           </article>
         </div>
 
-        <!-- Searchable BBMP Budget Table -->
+        <!-- Searchable BBMP Table -->
         <div class="table-card">
           <div class="table-toolbar">
             <div class="segmented-control" role="group" aria-label="Budget table view">
@@ -294,7 +333,7 @@
             </div>
             <div class="table-controls">
               <span id="budget-count-label" class="table-count"></span>
-              <input id="budget-search" type="search" class="search-input" placeholder="Search budget (e.g. Forestry, Lakes, SWM, Ward)…" aria-label="Search BBMP budget" />
+              <input id="budget-search" type="search" class="search-input" placeholder="Search budget (e.g. Forestry, Lakes, SWM)…" aria-label="Search BBMP budget" />
             </div>
           </div>
           <div class="table-scroll">
@@ -314,7 +353,7 @@
           <div>
             <div class="section-kicker">IISC BENGALURU INTERIM REPORT II (JAN 2025) · OPENCITY MIRROR</div>
             <h2 class="section-title">Bengaluru’s 80 Critically Groundwater-Stressed Wards</h2>
-            <p class="section-desc">Identified by Prof. Lakshminarayana &amp; Prof. Sekhar Muddu (IISc) as highly groundwater-dependent and at risk of summer depletion. Click any ward below to locate it on the Metro map.</p>
+            <p class="section-desc">Identified by Prof. Lakshminarayana &amp; Prof. Sekhar Muddu (IISc) as highly groundwater-dependent and at risk of summer depletion. Click any ward to fly directly to it on the dark atlas.</p>
           </div>
         </div>
 
@@ -322,11 +361,11 @@
           <article class="chart-card">
             <div class="chart-kicker">DISTRIBUTION BY GBA 2025 CORPORATION</div>
             <h3>West (26) + North (21) = 58.8% of All Stress Wards</h3>
-            <p class="chart-note">East Bengaluru accounts for only 10 of the 80 IISc-flagged wards (12.5%), highlighting overlooked depletion across West &amp; North industrial/residential belts.</p>
+            <p class="chart-note">East Bengaluru accounts for only 10 of the 80 IISc-flagged wards (12.5%), highlighting severe depletion across West &amp; North corridors.</p>
             <div class="canvas-box-md"><canvas id="chart-groundwater"></canvas></div>
           </article>
 
-          <div class="table-card table-card-compact">
+          <div class="table-card">
             <div class="table-toolbar">
               <div>
                 <h3>80 Critical Wards Directory</h3>
@@ -363,26 +402,26 @@
       </div>
     </section>
 
-    <!-- SECTION 4: GROUNDED CIVIC AI ANALYST -->
-    <section id="analyst-section" class="band band-analyst">
+    <!-- SECTION 4: GROUNDED CIVIC AI ANALYST STUDIO -->
+    <section id="analyst-section" class="band band-elevated">
       <div class="container">
         <div class="analyst-shell">
           <div class="analyst-top">
             <div>
-              <div class="section-kicker">GROUNDED CIVIC INTELLIGENCE · EXACT ROW CITATIONS</div>
+              <div class="section-kicker">GROUNDED CIVIC INTELLIGENCE · ZERO-HALLUCINATION CITATIONS</div>
               <h2 class="section-title">Bengaluru Civic AI Analyst</h2>
-              <p class="section-desc">Works instantly in <strong>Zero-Key Local Mode</strong> by querying the verified RTI, BBMP, and IISc tables directly — or optionally connect a free Google Gemini API key (stored only in your browser) for natural-language synthesis grounded strictly in cited rows.</p>
+              <p class="section-desc">Runs instantly in <strong>Zero-Key Local Mode</strong> by querying the verified RTI, BBMP, and IISc tables directly, or optionally connect a free Google Gemini API key (stored only in your browser) for natural-language synthesis grounded strictly in cited rows.</p>
             </div>
             <div class="analyst-mode-controls">
               <span id="ai-mode-pill" class="ai-mode-pill">Zero-Key Local Mode</span>
-              <button type="button" id="gemini-toggle-btn" class="btn-outline">Optional Gemini Key</button>
+              <button type="button" id="gemini-toggle-btn" class="btn-glass-sm">Optional Gemini Key</button>
             </div>
           </div>
 
           <div id="gemini-key-drawer" class="gemini-drawer hidden">
             <div class="gemini-drawer-row">
               <input id="gemini-key-input" type="password" class="search-input" placeholder="Paste free Google AI Studio Gemini API key (stays in browser localStorage)…" aria-label="Google Gemini API key" />
-              <button type="button" id="gemini-save-btn" class="btn-primary">Save Key</button>
+              <button type="button" id="gemini-save-btn" class="btn-glow-sm">Save Key</button>
               <button type="button" id="gemini-clear-btn" class="btn-ghost">Clear</button>
             </div>
             <p class="gemini-note">Privacy: Your key never leaves your browser except direct HTTPS requests to Google’s <code>generativelanguage.googleapis.com</code> endpoint. Leave blank for instant Zero-Key Local Mode.</p>
@@ -392,7 +431,7 @@
 
           <form id="ai-form" class="ai-form">
             <input id="ai-input" type="text" class="ai-input" placeholder="Ask about any station (e.g. 'Tell me about Electronic City'), BBMP Budget, SPV tunnels, or IISc water wards…" aria-label="Ask the Bengaluru Civic AI Analyst" />
-            <button type="submit" class="btn-primary">Analyze Data</button>
+            <button type="submit" class="btn-glow-sm">Analyze Data</button>
           </form>
 
           <div id="ai-output" class="ai-output" aria-live="polite"></div>
@@ -411,7 +450,7 @@
             Open-data civic portfolio project built by <strong>Diya Bajaj</strong> (<a href="https://github.com/Diyu04/namma-bengaluru-pulse" target="_blank" rel="noopener noreferrer">@Diyu04</a>). Every chart, map marker, and AI citation is computed reproducibly from public datasets via <code>scripts/prepare_data.py</code>.
           </p>
           <p class="footer-desc">
-            Note on OpenCity.in: While <a href="https://data.opencity.in" target="_blank" rel="noopener noreferrer">data.opencity.in</a> lists Bengaluru civic portals (BBMP Budget 2025–26 &amp; IISc Groundwater), direct automated requests face Cloudflare challenges; our prep script fetches verified open mirrors &amp; primary reports listed at right with full provenance.
+            Note on OpenCity.in: While <a href="https://data.opencity.in" target="_blank" rel="noopener noreferrer">data.opencity.in</a> catalogs Bengaluru civic datasets (BBMP Budget 2025–26 &amp; IISc Groundwater), direct automated requests face Cloudflare challenges; our prep script fetches verified open mirrors &amp; primary reports listed at right with full provenance.
           </p>
         </div>
         <div>

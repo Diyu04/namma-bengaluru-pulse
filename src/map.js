@@ -1,64 +1,97 @@
 /**
- * Interactive Leaflet Map Controller for Namma Bengaluru Pulse.
- * Renders all 83 operational Namma Metro stations (Purple, Green, Yellow lines)
- * sized by real daily RTI ridership + 80 IISc critically groundwater-stressed wards.
+ * Interactive Dark-Mode Leaflet Map Controller for Namma Bengaluru Pulse.
+ * Uses Esri World Dark Gray Canvas (zero API key, ultra-clean cartography)
+ * with dual-pass glowing Namma Metro corridors + IISc 80 critical water wards.
  */
 
-import { LINE_META, formatIndianNumber, formatHour } from './analytics.js';
+import { formatIndianNumber, formatHour } from './analytics.js';
+
+const MAP_COLORS = {
+  purple: { core: '#C084FC', glow: '#9333EA' },
+  green: { core: '#34D399', glow: '#10B981' },
+  yellow: { core: '#FACC15', glow: '#EAB308' },
+  interchange: { core: '#F8FAFC', glow: '#38BDF8' },
+};
 
 export function createBengaluruMap(containerId, data, { onSelectStation } = {}) {
   const L = window.L;
   if (!L) throw new Error('Leaflet failed to load');
 
   const map = L.map(containerId, {
-    center: [12.968, 77.595],
+    center: [12.962, 77.596],
     zoom: 11,
     minZoom: 10,
     maxZoom: 16,
     scrollWheelZoom: false,
+    zoomControl: true,
   });
 
-  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    attribution: '&copy; OpenStreetMap contributors',
-    maxZoom: 19,
-  }).addTo(map);
+  // Clean architectural dark canvas + crisp subtle place labels (100% free, zero watermark)
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
+    {
+      attribution: '&copy; Esri, HERE, Garmin, OpenStreetMap contributors',
+      maxZoom: 16,
+    },
+  ).addTo(map);
 
+  L.tileLayer(
+    'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Reference/MapServer/tile/{z}/{y}/{x}',
+    {
+      maxZoom: 16,
+      opacity: 0.65,
+      pane: 'overlayPane',
+    },
+  ).addTo(map);
+
+  const waterGroup = L.layerGroup().addTo(map);
   const lineGroup = L.layerGroup().addTo(map);
   const stationGroup = L.layerGroup().addTo(map);
-  const waterGroup = L.layerGroup();
 
   const stationMarkers = new Map();
   const wardMarkers = new Map();
   let selectedStationName = null;
-  let currentLayerMode = 'metro';
+  let currentLayerMode = 'both';
 
-  // Draw authentic GTFS polylines for Purple, Green, Yellow corridors
-  const lineColors = {
-    purple: LINE_META.purple.color,
-    green: LINE_META.green.color,
-    yellow: LINE_META.yellow.color,
-  };
+  // Dual-pass glowing GTFS polylines for Purple, Green, Yellow corridors
   for (const [lineKey, coords] of Object.entries(data.metro.polylines)) {
+    const pal = MAP_COLORS[lineKey] || MAP_COLORS.purple;
+    // Soft outer glow halo
     L.polyline(coords, {
-      color: lineColors[lineKey],
-      weight: 3.5,
-      opacity: 0.72,
+      color: pal.glow,
+      weight: 10,
+      opacity: 0.22,
       lineJoin: 'round',
+      lineCap: 'round',
+      interactive: false,
+    }).addTo(lineGroup);
+    // Crisp luminous core
+    L.polyline(coords, {
+      color: pal.core,
+      weight: 3.4,
+      opacity: 0.95,
+      lineJoin: 'round',
+      lineCap: 'round',
     }).addTo(lineGroup);
   }
 
-  // Draw all 80 IISc Critically Groundwater-Stressed Wards
+  // All 80 IISc Critically Groundwater-Stressed Wards (luminous crimson radar rings)
   for (const ward of data.groundwater.wards) {
     const marker = L.circleMarker([ward.lat, ward.lng], {
-      radius: 7,
-      color: '#DC2626',
+      radius: 7.5,
+      color: '#FB7185',
       weight: 1.5,
+      opacity: 0.85,
       fillColor: '#EF4444',
-      fillOpacity: 0.24,
+      fillOpacity: 0.16,
     });
     marker.bindTooltip(
-      `<div class="map-tip"><strong>Ward #${ward.bbmp_ward_no}: ${ward.bbmp_ward_name}</strong><br/>IISc Critical Water Ward · GBA ${ward.gba_corporation}</div>`,
-      { direction: 'top', offset: [0, -6] },
+      `<div class="map-tip">
+        <div class="tip-eyebrow tip-water">IISc Critical Water Ward</div>
+        <strong>Ward #${ward.bbmp_ward_no}: ${ward.bbmp_ward_name}</strong>
+        <div class="tip-meta">GBA ${ward.gba_corporation} · ${ward.gba_ward_name}</div>
+      </div>`,
+      { direction: 'top', offset: [0, -6], className: 'dark-tooltip' },
     );
     marker.bindPopup(
       `<div class="map-popup">
@@ -68,13 +101,14 @@ export function createBengaluruMap(containerId, data, { onSelectStation } = {}) 
         <p><strong>Corporation:</strong> ${ward.gba_corporation}</p>
         <p class="popup-src">Source: IISc Interim Report II (Jan 2025) via OpenCity</p>
       </div>`,
+      { className: 'dark-popup' },
     );
     marker.addTo(waterGroup);
     wardMarkers.set(ward.bbmp_ward_no, marker);
   }
 
   function radiusForStation(avgDaily) {
-    return Math.max(4.5, Math.min(16, 3.6 + Math.sqrt(avgDaily) * 0.068));
+    return Math.max(4.5, Math.min(15.5, 3.6 + Math.sqrt(avgDaily) * 0.066));
   }
 
   function renderStations(stations) {
@@ -82,23 +116,37 @@ export function createBengaluruMap(containerId, data, { onSelectStation } = {}) 
     stationMarkers.clear();
 
     for (const s of stations) {
-      const meta = LINE_META[s.primary_line] || LINE_META.purple;
+      const pal = MAP_COLORS[s.primary_line] || MAP_COLORS.purple;
       const isSelected = s.name === selectedStationName;
+      const r = radiusForStation(s.avg_daily_entries);
+
+      if (isSelected) {
+        L.circleMarker([s.lat, s.lng], {
+          radius: r + 7,
+          color: '#FFFFFF',
+          weight: 1.5,
+          opacity: 0.65,
+          fillColor: pal.core,
+          fillOpacity: 0.22,
+          interactive: false,
+        }).addTo(stationGroup);
+      }
+
       const marker = L.circleMarker([s.lat, s.lng], {
-        radius: radiusForStation(s.avg_daily_entries) + (isSelected ? 2.5 : 0),
-        color: isSelected ? '#0F172A' : '#FFFFFF',
-        weight: isSelected ? 3 : 1.6,
-        fillColor: meta.color,
-        fillOpacity: isSelected ? 1 : 0.88,
+        radius: isSelected ? r + 2 : r,
+        color: isSelected ? '#FFFFFF' : '#070B14',
+        weight: isSelected ? 2.8 : 1.4,
+        fillColor: pal.core,
+        fillOpacity: isSelected ? 1 : 0.92,
       });
 
       marker.bindTooltip(
         `<div class="map-tip">
-          <strong>#${s.rank} ${s.short_name}</strong><br/>
-          <span>${formatIndianNumber(s.avg_daily_entries)} avg entries/day · ${s.commuter_profile}</span><br/>
-          <span>AM exit/entry: ${s.am_exit_entry_ratio}× · Peak: ${formatHour(s.peak_hour)}</span>
+          <div class="tip-eyebrow">#${s.rank} · ${s.code} · ${s.commuter_profile}</div>
+          <strong>${s.short_name}</strong>
+          <div class="tip-meta">${formatIndianNumber(s.avg_daily_entries)} avg entries/day · AM ${s.am_exit_entry_ratio}× · Peak ${formatHour(s.peak_hour)}</div>
         </div>`,
-        { direction: 'top', offset: [0, -8] },
+        { direction: 'top', offset: [0, -8], className: 'dark-tooltip' },
       );
 
       marker.on('click', () => {
@@ -123,7 +171,6 @@ export function createBengaluruMap(containerId, data, { onSelectStation } = {}) 
       if (map.hasLayer(stationGroup)) map.removeLayer(stationGroup);
       if (!map.hasLayer(waterGroup)) map.addLayer(waterGroup);
     } else {
-      // 'both'
       if (!map.hasLayer(waterGroup)) map.addLayer(waterGroup);
       if (!map.hasLayer(lineGroup)) map.addLayer(lineGroup);
       if (!map.hasLayer(stationGroup)) map.addLayer(stationGroup);

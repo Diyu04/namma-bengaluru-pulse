@@ -1,20 +1,37 @@
 /**
- * Chart.js visual builders for Namma Bengaluru Pulse.
- * Editorial Economist / Pudding.cool chart styling with crisp typography and tabular tooltips.
+ * High-contrast dark-obsidian Chart.js visual builders for Namma Bengaluru Pulse.
  */
 
-import { LINE_META, formatIndianNumber, formatCrore } from './analytics.js';
+import { formatIndianNumber, formatCrore } from './analytics.js';
 
-const FONT_FAMILY = "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif";
+const FONT_FAMILY = "'Inter', -apple-system, BlinkMacSystemFont, sans-serif";
 const MONO_FAMILY = "'JetBrains Mono', ui-monospace, monospace";
-const GRID_COLOR = '#ECE7DE';
-const TEXT_MUTED = '#57534E';
+const GRID_COLOR = 'rgba(148, 163, 184, 0.12)';
+const TICK_COLOR = '#94A3B8';
+const LABEL_BRIGHT = '#E2E8F0';
+
+const DARK_TOOLTIP = {
+  backgroundColor: 'rgba(7, 11, 20, 0.94)',
+  titleColor: '#F8FAFC',
+  bodyColor: '#CBD5E1',
+  borderColor: 'rgba(148, 163, 184, 0.25)',
+  borderWidth: 1,
+  padding: 10,
+  cornerRadius: 8,
+};
+
+const LINE_ACCENT = {
+  purple: '#C084FC',
+  green: '#34D399',
+  yellow: '#FACC15',
+  interchange: '#38BDF8',
+};
 
 function getChartCtor() {
   const Chart = window.Chart;
   if (!Chart) throw new Error('Chart.js failed to load');
   Chart.defaults.font.family = FONT_FAMILY;
-  Chart.defaults.color = TEXT_MUTED;
+  Chart.defaults.color = TICK_COLOR;
   return Chart;
 }
 
@@ -22,11 +39,16 @@ export function renderStationHourlyChart(canvas, station, existingChart) {
   const Chart = getChartCtor();
   if (existingChart) existingChart.destroy();
 
-  const hours = Array.from({ length: 20 }, (_, i) => i + 4); // 04:00 to 23:00
+  const hours = Array.from({ length: 20 }, (_, i) => i + 4);
   const labels = hours.map((h) => `${String(h).padStart(2, '0')}:00`);
   const entries = hours.map((h) => station.hourly_avg_entries[h]);
   const exits = hours.map((h) => station.hourly_avg_exits[h]);
-  const lineColor = (LINE_META[station.primary_line] || LINE_META.purple).color;
+  const accent = LINE_ACCENT[station.primary_line] || LINE_ACCENT.purple;
+
+  const ctx = canvas.getContext('2d');
+  const grad = ctx.createLinearGradient(0, 0, 0, 180);
+  grad.addColorStop(0, `${accent}55`);
+  grad.addColorStop(1, `${accent}04`);
 
   return new Chart(canvas, {
     type: 'line',
@@ -34,25 +56,25 @@ export function renderStationHourlyChart(canvas, station, existingChart) {
       labels,
       datasets: [
         {
-          label: 'Avg Entries',
+          label: 'Entries / hr',
           data: entries,
-          borderColor: lineColor,
-          backgroundColor: `${lineColor}22`,
+          borderColor: accent,
+          backgroundColor: grad,
           fill: true,
-          tension: 0.32,
-          borderWidth: 2.2,
-          pointRadius: 2,
+          tension: 0.34,
+          borderWidth: 2.4,
+          pointRadius: 1.5,
           pointHoverRadius: 5,
         },
         {
-          label: 'Avg Exits',
+          label: 'Exits / hr',
           data: exits,
-          borderColor: '#0F172A',
+          borderColor: '#F8FAFC',
           backgroundColor: 'transparent',
           borderDash: [5, 4],
-          tension: 0.32,
-          borderWidth: 2,
-          pointRadius: 1.5,
+          tension: 0.34,
+          borderWidth: 1.9,
+          pointRadius: 1,
           pointHoverRadius: 4,
         },
       ],
@@ -65,23 +87,25 @@ export function renderStationHourlyChart(canvas, station, existingChart) {
         legend: {
           position: 'top',
           align: 'end',
-          labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: '600' } },
+          labels: { color: LABEL_BRIGHT, boxWidth: 10, usePointStyle: true, font: { size: 11, weight: '600' } },
         },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
-            label: (ctx) => ` ${ctx.dataset.label}: ${formatIndianNumber(ctx.parsed.y)} / hr`,
+            label: (c) => ` ${c.dataset.label}: ${formatIndianNumber(c.parsed.y)}`,
           },
         },
       },
       scales: {
         x: {
           grid: { display: false },
-          ticks: { maxTicksLimit: 7, font: { family: MONO_FAMILY, size: 10 } },
+          ticks: { color: TICK_COLOR, maxTicksLimit: 7, font: { family: MONO_FAMILY, size: 10 } },
         },
         y: {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
+            color: TICK_COLOR,
             font: { family: MONO_FAMILY, size: 10 },
             callback: (v) => (v >= 1000 ? `${(v / 1000).toFixed(1)}k` : v),
           },
@@ -93,7 +117,7 @@ export function renderStationHourlyChart(canvas, station, existingChart) {
 
 export function renderLineShareChart(canvas, lineShareSep) {
   const Chart = getChartCtor();
-  const colors = ['#7B2CBF', '#15803D', '#CA8A04', '#0F172A', '#64748B'];
+  const colors = ['#A855F7', '#10B981', '#FACC15', '#38BDF8', '#64748B'];
 
   return new Chart(canvas, {
     type: 'doughnut',
@@ -103,22 +127,23 @@ export function renderLineShareChart(canvas, lineShareSep) {
         {
           data: lineShareSep.map((x) => x.share_pct),
           backgroundColor: colors,
-          borderColor: '#FFFFFF',
-          borderWidth: 2.5,
-          hoverOffset: 6,
+          borderColor: '#0F1624',
+          borderWidth: 3,
+          hoverOffset: 7,
         },
       ],
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '62%',
+      cutout: '66%',
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { boxWidth: 10, padding: 10, font: { size: 11, weight: '500' } },
+          labels: { color: LABEL_BRIGHT, boxWidth: 10, padding: 10, font: { size: 11, weight: '500' } },
         },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => {
               const row = lineShareSep[ctx.dataIndex];
@@ -144,9 +169,13 @@ export function renderSystemHourlyChart(canvas, systemHourly) {
           label: 'Avg Daily Entries / Hr',
           data: active.map((x) => x.avg_entries),
           backgroundColor: active.map((x) =>
-            x.hour === 18 ? '#B91C1C' : x.hour === 9 ? '#7B2CBF' : '#CBD5E1',
+            x.hour === 18
+              ? '#FB7185'
+              : x.hour === 9
+                ? '#C084FC'
+                : 'rgba(148, 163, 184, 0.34)',
           ),
-          borderRadius: 4,
+          borderRadius: 5,
         },
       ],
     },
@@ -156,6 +185,7 @@ export function renderSystemHourlyChart(canvas, systemHourly) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => {
               const row = active[ctx.dataIndex];
@@ -167,12 +197,13 @@ export function renderSystemHourlyChart(canvas, systemHourly) {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { maxTicksLimit: 10, font: { family: MONO_FAMILY, size: 10 } },
+          ticks: { color: TICK_COLOR, maxTicksLimit: 10, font: { family: MONO_FAMILY, size: 10 } },
         },
         y: {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
+            color: TICK_COLOR,
             font: { family: MONO_FAMILY, size: 10 },
             callback: (v) => `${Math.round(v / 1000)}k`,
           },
@@ -193,39 +224,39 @@ export function renderTicketingTrendChart(canvas, monthlyTracker) {
         {
           label: 'Smart Cards',
           data: monthlyTracker.map((m) => m.avg_smart_cards),
-          borderColor: '#7B2CBF',
+          borderColor: '#C084FC',
           backgroundColor: 'transparent',
           borderWidth: 2,
-          tension: 0.25,
-          pointRadius: 2,
+          tension: 0.28,
+          pointRadius: 1.5,
         },
         {
           label: 'Tokens',
           data: monthlyTracker.map((m) => m.avg_tokens),
-          borderColor: '#94A3B8',
+          borderColor: '#64748B',
           backgroundColor: 'transparent',
           borderWidth: 1.8,
-          tension: 0.25,
-          pointRadius: 1.5,
+          tension: 0.28,
+          pointRadius: 1,
         },
         {
           label: 'QR Tickets',
           data: monthlyTracker.map((m) => m.avg_qr),
-          borderColor: '#15803D',
+          borderColor: '#34D399',
           backgroundColor: 'transparent',
           borderWidth: 2,
-          tension: 0.25,
-          pointRadius: 2,
+          tension: 0.28,
+          pointRadius: 1.5,
         },
         {
-          label: 'NCMC Cards (35.9× growth)',
+          label: 'NCMC (35.9×)',
           data: monthlyTracker.map((m) => m.avg_ncmc),
-          borderColor: '#EA580C',
-          backgroundColor: '#EA580C18',
+          borderColor: '#FB923C',
+          backgroundColor: 'rgba(251, 146, 60, 0.16)',
           fill: true,
-          borderWidth: 2.5,
-          tension: 0.25,
-          pointRadius: 2.5,
+          borderWidth: 2.6,
+          tension: 0.28,
+          pointRadius: 2.2,
         },
       ],
     },
@@ -236,9 +267,10 @@ export function renderTicketingTrendChart(canvas, monthlyTracker) {
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { boxWidth: 10, padding: 10, font: { size: 11, weight: '600' } },
+          labels: { color: LABEL_BRIGHT, boxWidth: 10, padding: 10, font: { size: 11, weight: '600' } },
         },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => ` ${ctx.dataset.label}: ${formatIndianNumber(ctx.parsed.y)}/day`,
           },
@@ -247,12 +279,13 @@ export function renderTicketingTrendChart(canvas, monthlyTracker) {
       scales: {
         x: {
           grid: { display: false },
-          ticks: { maxTicksLimit: 9, font: { family: MONO_FAMILY, size: 10 } },
+          ticks: { color: TICK_COLOR, maxTicksLimit: 9, font: { family: MONO_FAMILY, size: 10 } },
         },
         y: {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
+            color: TICK_COLOR,
             font: { family: MONO_FAMILY, size: 10 },
             callback: (v) => `${Math.round(v / 1000)}k`,
           },
@@ -275,14 +308,14 @@ export function renderBbmpDepartmentsChart(canvas, departments) {
           data: departments.map((d) => d.share_pct),
           backgroundColor: departments.map((d) =>
             d.department === 'Public Works'
-              ? '#0F172A'
-              : d.department === 'Urban Forestry'
-                ? '#DC2626'
-                : d.department === 'Solid Waste Management'
-                  ? '#0D9488'
-                  : '#64748B',
+              ? '#38BDF8'
+              : d.department === 'Solid Waste Management'
+                ? '#34D399'
+                : d.department === 'Urban Forestry'
+                  ? '#FB7185'
+                  : 'rgba(148, 163, 184, 0.45)',
           ),
-          borderRadius: 4,
+          borderRadius: 5,
         },
       ],
     },
@@ -293,6 +326,7 @@ export function renderBbmpDepartmentsChart(canvas, departments) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => {
               const d = departments[ctx.dataIndex];
@@ -307,11 +341,11 @@ export function renderBbmpDepartmentsChart(canvas, departments) {
           beginAtZero: true,
           max: 80,
           grid: { color: GRID_COLOR },
-          ticks: { font: { family: MONO_FAMILY, size: 10 }, callback: (v) => `${v}%` },
+          ticks: { color: TICK_COLOR, font: { family: MONO_FAMILY, size: 10 }, callback: (v) => `${v}%` },
         },
         y: {
           grid: { display: false },
-          ticks: { font: { size: 11, weight: '600' }, color: '#18181B' },
+          ticks: { color: LABEL_BRIGHT, font: { size: 11, weight: '600' } },
         },
       },
     },
@@ -329,39 +363,39 @@ export function renderBbmpReceiptsChart(canvas, receiptsHistory, mode = 'total',
           {
             label: 'Property Tax',
             data: receiptsHistory.map((r) => r.property_tax),
-            backgroundColor: '#0F172A',
+            backgroundColor: '#38BDF8',
             borderRadius: 3,
           },
           {
-            label: 'Non-Tax Revenue (FAR + Ads)',
+            label: 'Non-Tax (FAR + Ads)',
             data: receiptsHistory.map((r) => r.non_tax),
-            backgroundColor: '#EA580C',
+            backgroundColor: '#FB923C',
             borderRadius: 3,
           },
           {
             label: 'Other Taxes & Cess',
             data: receiptsHistory.map((r) => r.other_tax_cess),
-            backgroundColor: '#94A3B8',
+            backgroundColor: '#64748B',
             borderRadius: 3,
           },
         ]
       : [
           {
-            label: 'Own Source Revenue (OSR)',
+            label: 'Own Source Revenue',
             data: receiptsHistory.map((r) => r.osr),
-            backgroundColor: '#0D9488',
+            backgroundColor: '#34D399',
             borderRadius: 3,
           },
           {
-            label: 'Central & State Grants',
+            label: 'State & Central Grants',
             data: receiptsHistory.map((r) => r.grants),
-            backgroundColor: '#CA8A04',
+            backgroundColor: '#FACC15',
             borderRadius: 3,
           },
           {
-            label: 'Extra-Ordinary Receipts',
+            label: 'Extra-Ordinary',
             data: receiptsHistory.map((r) => r.extraordinary),
-            backgroundColor: '#94A3B8',
+            backgroundColor: '#64748B',
             borderRadius: 3,
           },
         ];
@@ -375,9 +409,10 @@ export function renderBbmpReceiptsChart(canvas, receiptsHistory, mode = 'total',
       plugins: {
         legend: {
           position: 'bottom',
-          labels: { boxWidth: 10, padding: 10, font: { size: 11, weight: '600' } },
+          labels: { color: LABEL_BRIGHT, boxWidth: 10, padding: 10, font: { size: 11, weight: '600' } },
         },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => ` ${ctx.dataset.label}: ${formatCrore(ctx.parsed.y)}`,
           },
@@ -387,15 +422,16 @@ export function renderBbmpReceiptsChart(canvas, receiptsHistory, mode = 'total',
         x: {
           stacked: true,
           grid: { display: false },
-          ticks: { font: { family: MONO_FAMILY, size: 10 } },
+          ticks: { color: TICK_COLOR, font: { family: MONO_FAMILY, size: 10 } },
         },
         y: {
           stacked: true,
           beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
+            color: TICK_COLOR,
             font: { family: MONO_FAMILY, size: 10 },
-            callback: (v) => `₹${(v / 1000).toFixed(0)}k Cr`,
+            callback: (v) => `₹${(v / 1000).toFixed(0)}k`,
           },
         },
       },
@@ -422,8 +458,8 @@ export function renderSpvChart(canvas, spvProjects) {
         {
           label: 'Off-Budget SPV Outlay (₹ Cr)',
           data: spvProjects.map((p) => p.crore),
-          backgroundColor: ['#B91C1C', '#DC2626', '#EA580C', '#D97706', '#0D9488', '#64748B'],
-          borderRadius: 4,
+          backgroundColor: ['#FB7185', '#F43F5E', '#FB923C', '#FACC15', '#2DD4BF', '#94A3B8'],
+          borderRadius: 5,
         },
       ],
     },
@@ -434,6 +470,7 @@ export function renderSpvChart(canvas, spvProjects) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             title: (items) => spvProjects[items[0].dataIndex].project,
             label: (ctx) => ` ${formatCrore(ctx.parsed.x)}`,
@@ -445,13 +482,14 @@ export function renderSpvChart(canvas, spvProjects) {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
           ticks: {
+            color: TICK_COLOR,
             font: { family: MONO_FAMILY, size: 10 },
-            callback: (v) => `₹${(v / 1000).toFixed(0)}k Cr`,
+            callback: (v) => `₹${(v / 1000).toFixed(0)}k`,
           },
         },
         y: {
           grid: { display: false },
-          ticks: { font: { size: 11, weight: '600' }, color: '#18181B' },
+          ticks: { color: LABEL_BRIGHT, font: { size: 11, weight: '600' } },
         },
       },
     },
@@ -469,8 +507,8 @@ export function renderGroundwaterChart(canvas, byCorporation) {
         {
           label: 'Critically Stressed Wards',
           data: byCorporation.map((c) => c.ward_count),
-          backgroundColor: ['#B91C1C', '#DC2626', '#F97316', '#EAB308', '#0D9488'],
-          borderRadius: 5,
+          backgroundColor: ['#FB7185', '#F97316', '#FACC15', '#38BDF8', '#2DD4BF'],
+          borderRadius: 6,
         },
       ],
     },
@@ -480,6 +518,7 @@ export function renderGroundwaterChart(canvas, byCorporation) {
       plugins: {
         legend: { display: false },
         tooltip: {
+          ...DARK_TOOLTIP,
           callbacks: {
             label: (ctx) => {
               const row = byCorporation[ctx.dataIndex];
@@ -489,11 +528,11 @@ export function renderGroundwaterChart(canvas, byCorporation) {
         },
       },
       scales: {
-        x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' } } },
+        x: { grid: { display: false }, ticks: { color: LABEL_BRIGHT, font: { size: 11, weight: '600' } } },
         y: {
           beginAtZero: true,
           grid: { color: GRID_COLOR },
-          ticks: { font: { family: MONO_FAMILY, size: 10 }, stepSize: 5 },
+          ticks: { color: TICK_COLOR, font: { family: MONO_FAMILY, size: 10 }, stepSize: 5 },
         },
       },
     },

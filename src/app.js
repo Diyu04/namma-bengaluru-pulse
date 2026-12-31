@@ -42,11 +42,18 @@ function renderBoldMarkdown(text) {
   return escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 }
 
+const DARK_LINE_PILL = {
+  purple: { label: 'Purple', bg: 'rgba(192, 132, 252, 0.16)', text: '#E9D5FF', border: 'rgba(192, 132, 252, 0.4)' },
+  green: { label: 'Green', bg: 'rgba(52, 211, 153, 0.16)', text: '#A7F3D0', border: 'rgba(52, 211, 153, 0.4)' },
+  yellow: { label: 'Yellow', bg: 'rgba(250, 204, 21, 0.16)', text: '#FEF08A', border: 'rgba(250, 204, 21, 0.4)' },
+  interchange: { label: 'Interchange', bg: 'rgba(56, 189, 248, 0.16)', text: '#BAE6FD', border: 'rgba(56, 189, 248, 0.4)' },
+};
+
 function lineBadgesHtml(lines) {
   return lines
     .map((ln) => {
-      const m = LINE_META[ln] || LINE_META.purple;
-      return `<span class="pill-line" style="background:${m.bg};color:${m.text};border-color:${m.color}44">${escapeHtml(m.short)}</span>`;
+      const m = DARK_LINE_PILL[ln] || DARK_LINE_PILL.purple;
+      return `<span class="pill-line" style="background:${m.bg};color:${m.text};border-color:${m.border}">${escapeHtml(m.label)}</span>`;
     })
     .join('');
 }
