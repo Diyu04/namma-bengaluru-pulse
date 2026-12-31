@@ -20,6 +20,7 @@ import {
   renderLineShareChart,
   renderSystemHourlyChart,
   renderTicketingTrendChart,
+  renderBbmpSankeyChart,
   renderBbmpDepartmentsChart,
   renderBbmpReceiptsChart,
   renderSpvChart,
@@ -132,6 +133,21 @@ async function init() {
     });
   });
 
+  const toggle3dBtn = document.getElementById('map-toggle-3d');
+  if (toggle3dBtn) {
+    toggle3dBtn.addEventListener('click', () => {
+      const next = !mapCtrl.is3DMode();
+      mapCtrl.set3DMode(next);
+      toggle3dBtn.classList.toggle('active', next);
+      toggle3dBtn.textContent = next ? '3D Skyline' : '2D Top-Down';
+    });
+  }
+
+  const resetViewBtn = document.getElementById('map-reset-view');
+  if (resetViewBtn) {
+    resetViewBtn.addEventListener('click', () => mapCtrl.resetView());
+  }
+
   // 3. Station Inspector Panel
   function renderStationInspector(station) {
     const panel = document.getElementById('station-inspector-body');
@@ -175,12 +191,12 @@ async function init() {
       </div>
       <div class="inspector-chart-wrap">
         <div class="mini-label">24-Hour Entry vs Exit Rhythm (Avg per Active Day)</div>
-        <div class="canvas-box-sm"><canvas id="station-hourly-canvas"></canvas></div>
+        <div id="station-hourly-chart" class="echart-sm"></div>
       </div>
     `;
 
-    const canvas = document.getElementById('station-hourly-canvas');
-    stationHourlyChart = renderStationHourlyChart(canvas, station, stationHourlyChart);
+    const chartEl = document.getElementById('station-hourly-chart');
+    stationHourlyChart = renderStationHourlyChart(chartEl, station, stationHourlyChart);
 
     document.querySelectorAll('.quick-station-pill').forEach((p) => {
       p.classList.toggle('active', p.dataset.station === station.name);
@@ -296,10 +312,11 @@ async function init() {
     renderStationsTableAndMap();
   });
 
-  // 5. Render Static Editorial Charts
+  // 5. Render Apache ECharts Visualizations
   renderLineShareChart(document.getElementById('chart-line-share'), data.metro.line_share_sep);
   renderSystemHourlyChart(document.getElementById('chart-system-hourly'), data.metro.system_hourly);
   renderTicketingTrendChart(document.getElementById('chart-ticketing'), data.metro.monthly_tracker);
+  renderBbmpSankeyChart(document.getElementById('chart-bbmp-sankey'), data.budget);
   renderBbmpDepartmentsChart(document.getElementById('chart-bbmp-depts'), data.budget.departments);
   receiptsChart = renderBbmpReceiptsChart(
     document.getElementById('chart-bbmp-receipts'),
@@ -309,6 +326,10 @@ async function init() {
   );
   renderSpvChart(document.getElementById('chart-bbmp-spv'), data.budget.spv_megaprojects);
   renderGroundwaterChart(document.getElementById('chart-groundwater'), data.groundwater.by_corporation);
+
+  if (window.lucide) {
+    window.lucide.createIcons();
+  }
 
   // Receipts chart mode toggle (Total Receipts vs OSR Composition Flip)
   document.querySelectorAll('[data-receipts-mode]').forEach((btn) => {

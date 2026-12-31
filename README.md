@@ -21,9 +21,9 @@ Namma Bengaluru Pulse unites **100% real, verified public civic datasets** (zero
 
 ## Key Features
 
-- **Interactive Leaflet Bengaluru Map:** All 83 operational Namma Metro stations (Purple, Green, and Yellow lines) colored by corridor and sized by real daily RTI ridership, with a 3-way layer toggle (`Namma Metro (83)` | `Overlay Both` | `IISc Water Wards (80)`).
-- **Live Station Inspector:** Click any station on the map or table to inspect weekday/weekend splits, AM exit/entry tidal ratios, peak hour, and its 24-hour entry vs exit curve.
-- **BBMP Budget 2025–26 Explorer:** Interactive charts for 10 functional departments, 7-year receipts & OSR flip (Property Tax dropping from 69% to 40% of OSR), the ₹73,600 Cr SPV mega-projects shadow, and searchable tables.
+- **Interactive 3D MapLibre GL Bengaluru Atlas:** All 83 operational Namma Metro stations (Purple, Green, and Yellow lines) rendered as 3D extruded ridership towers over dark vector tiles (`OpenFreeMap`), with a 3D/2D camera toggle and a 3-way layer toggle (`Namma Metro (83)` | `Overlay Both` | `IISc Water Wards (80)` with WebGL heatmap).
+- **Live Station Inspector:** Click any 3D station tower or table row to inspect weekday/weekend splits, AM exit/entry tidal ratios, peak hour, and its 24-hour Apache ECharts entry vs exit curve.
+- **BBMP Budget 2025–26 Explorer (Apache ECharts 5):** Interactive **Sankey money-flow diagram**, proportional **Treemap**, 24-hour **Radial Commuter Clock**, 7-year receipts & OSR flip, ₹73,600 Cr SPV mega-projects shadow, and searchable tables.
 - **Grounded Civic AI Analyst:** Works immediately in **Zero-Key Local Mode** with deterministic exact row citations across all datasets, and optionally supports a user-supplied free Google Gemini API key (`gemini-2.0-flash`, stored only in browser `localStorage`) grounded strictly in retrieved data rows.
 
 ---
