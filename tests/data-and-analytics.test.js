@@ -16,6 +16,12 @@ import {
   computeStationCongestionStats,
   filterBudgetItems,
   filterStressWards,
+  haversineKm,
+  computeStationWaterStress,
+  getBestAndWorstRideHours,
+  compareTwoStations,
+  computeTaxRupeeSplit,
+  buildCrowdHeatmapMatrix,
   validateBundleIntegrity,
 } from '../src/analytics.js';
 import { answerLocally, buildGeminiPrompt, askCivicAnalyst } from '../src/analyst.js';
@@ -24,7 +30,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const dataPath = path.resolve(__dirname, '../data/processed/bengaluru_pulse_data.json');
 const bundle = JSON.parse(fs.readFileSync(dataPath, 'utf-8'));
 
-test('real dataset bundle passes strict integrity checks', () => {
+test('real dataset bundle passes strict integrity checks including 24h entries & exits', () => {
   const result = validateBundleIntegrity(bundle);
   assert.equal(result.ok, true, `Integrity errors: ${result.errors.join('; ')}`);
 
@@ -71,6 +77,45 @@ test('morning tidal job hubs and residential origin filters work cleanly', () =>
   const searchMatches = filterStations(bundle.metro.stations, { query: 'benniganahalli' });
   assert.equal(searchMatches.length, 1);
   assert.equal(searchMatches[0].code, 'JTPM');
+});
+
+test('Best Time to Ride planner computes quietest window & shift savings accurately', () => {
+  const indiranagar = bundle.metro.stations.find((s) => s.name === 'Indiranagar');
+  const plan = getBestAndWorstRideHours(indiranagar, 'entries');
+  assert.equal(plan.worstHour, 18);
+  assert.ok(plan.bestHour >= 7 && plan.bestHour <= 21);
+  assert.ok(plan.worstVolume > plan.bestVolume);
+  assert.ok(plan.shiftSavingsPct > 0 && plan.shiftSavingsPct < 90);
+  assert.ok(plan.quieterMultiple >= 2);
+});
+
+test('Area Comparator & IISc Haversine groundwater proximity work on real stations', () => {
+  const d = haversineKm(12.9757, 77.5729, 12.9783, 77.6387);
+  assert.ok(d > 6 && d < 8, `Expected Majestic-Indiranagar ~7.1km, got ${d}`);
+
+  const whitefield = bundle.metro.stations.find((s) => s.name === 'Whitefield (Kadugodi)');
+  const indiranagar = bundle.metro.stations.find((s) => s.name === 'Indiranagar');
+  const water = computeStationWaterStress(indiranagar, bundle.groundwater.wards, 3.0);
+  assert.ok(water.nearestWard !== null);
+  assert.ok(['Critical', 'High', 'Moderate', 'Lower'].includes(water.riskLevel));
+
+  const comp = compareTwoStations(whitefield, indiranagar, bundle.groundwater.wards, bundle.metro.stations);
+  assert.equal(comp.a.radarScores.length, 5);
+  assert.equal(comp.b.radarScores.length, 5);
+  assert.ok(comp.verdict.includes('Indiranagar'));
+});
+
+test('Crowd Heatmap matrix and BBMP Tax-Rupee Calculator return exact real figures', () => {
+  const matrix = buildCrowdHeatmapMatrix(bundle.metro.stations, { line: 'purple', mode: 'entries', limit: 20 });
+  assert.equal(matrix.xLabels.length, 18);
+  assert.equal(matrix.yLabels.length, 20);
+  assert.equal(matrix.cells.length, 18 * 20);
+  assert.ok(matrix.maxVal > 2000);
+
+  const tax = computeTaxRupeeSplit(10000, bundle.budget);
+  assert.equal(tax.departments[0].department, 'Public Works');
+  assert.ok(tax.departments[0].rupees > 7100 && tax.departments[0].rupees < 7250);
+  assert.ok(tax.forestryRupees < tax.streetDogsRupees);
 });
 
 test('station congestion stats and formatting utilities are accurate', () => {

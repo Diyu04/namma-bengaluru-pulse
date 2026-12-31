@@ -1,16 +1,15 @@
 /**
- * Deck.gl Animated 24-Hour Bengaluru Transit & Groundwater Pulse Engine.
+ * Deck.gl 24-Hour Living Bengaluru Metro & Groundwater Pulse Map.
  *
- * Uses a 100% label-free minimalist Esri Dark Gray Base canvas inside MapLibre GL
- * overlaid with Deck.gl WebGL layers:
- * - PathLayer: sleek architectural metro corridors
- * - TripsLayer: live animated luminous commuter trails gliding along all 3 lines
- * - ScatterplotLayer: breathing soft-bloom halos sized by REAL hourly RTI ridership
- * - HeatmapLayer: smooth GPU thermal glow for IISc's 80 groundwater-stressed wards
- * - TextLayer: ONLY 6 anchor landmarks so the map stays gallery-clean
+ * Features:
+ * - Label-free minimalist Esri Dark/Light Gray Base (zero suburb text clutter)
+ * - Animated TripsLayer commuter light-trails gliding along Purple, Green, Yellow lines
+ * - Dynamic Tidal Color Mode: stations glow CYAN when net boarding (commuters leaving)
+ *   and NEON CORAL when net alighting (commuters arriving), reversing between 9 AM & 6 PM!
+ * - Smooth GPU HeatmapLayer for IISc's 80 critically groundwater-stressed wards
  */
 
-import { formatIndianNumber, formatHour } from './analytics.js';
+import { formatIndianNumber } from './analytics.js?v=6';
 
 const LINE_RGB = {
   purple: [192, 132, 252],
@@ -19,11 +18,15 @@ const LINE_RGB = {
   interchange: [56, 189, 248],
 };
 
+const CYAN_RGB = [34, 211, 238]; // Net Boarding (Residential departure surge)
+const CORAL_RGB = [251, 113, 133]; // Net Alighting (Office arrival surge)
+const BALANCED_RGB = [192, 132, 252];
+
 const ANCHOR_LABELS = new Set([
   'Nadaprabhu Kempegowda Station, Majestic',
   'Benniganahalli',
   'Indiranagar',
-  'Whitefield (Kadugodi)',
+  'Sri Sathya Sai Hospital',
   'Yeshwantpur',
   'Electronic City',
 ]);
@@ -32,17 +35,13 @@ const LABEL_SHORT = {
   'Nadaprabhu Kempegowda Station, Majestic': 'MAJESTIC',
   Benniganahalli: 'BENNIGANAHALLI (#2)',
   Indiranagar: 'INDIRANAGAR',
-  'Whitefield (Kadugodi)': 'WHITEFIELD',
+  'Sri Sathya Sai Hospital': 'WHITEFIELD IT (10.6×)',
   Yeshwantpur: 'YESHWANTPUR',
   'Electronic City': 'ELECTRONIC CITY',
 };
 
 const LOOP_LENGTH = 1000;
 
-/**
- * Generates bi-directional animated trips along each real GTFS corridor polyline
- * so luminous light-particles glide continuously across Bengaluru.
- */
 function buildAnimatedTrips(polylines) {
   const trips = [];
   const counts = { purple: 18, green: 15, yellow: 9 };
@@ -56,9 +55,7 @@ function buildAnimatedTrips(polylines) {
     for (let i = 0; i < n; i += 1) {
       const path = i % 2 === 0 ? forward : backward;
       const phaseOffset = (i / n) * LOOP_LENGTH;
-      const duration = 360 + (i % 4) * 55;
-
-      // Repeat across 2 cycles so Trails wrap seamlessly around LOOP_LENGTH
+      const duration = 350 + (i % 4) * 55;
       for (const shift of [-LOOP_LENGTH, 0, LOOP_LENGTH]) {
         const start = phaseOffset + shift;
         const timestamps = path.map((_, idx) => start + (idx / (path.length - 1)) * duration);
@@ -69,60 +66,51 @@ function buildAnimatedTrips(polylines) {
   return trips;
 }
 
-/**
- * Label-free minimalist dark raster style (Esri World Dark Gray Base ONLY — zero suburb text clutter).
- */
-function createCleanDarkStyle() {
+function createCleanStyle(theme = 'dark') {
+  const isLight = theme === 'light';
+  const tileUrl = isLight
+    ? 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}'
+    : 'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}';
+
   return {
     version: 8,
     sources: {
-      'esri-dark-clean': {
+      'esri-clean': {
         type: 'raster',
-        tiles: [
-          'https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Dark_Gray_Base/MapServer/tile/{z}/{y}/{x}',
-        ],
+        tiles: [tileUrl],
         tileSize: 256,
         attribution: '&copy; Esri, OpenStreetMap contributors',
       },
     },
     layers: [
-      {
-        id: 'bg-ink',
-        type: 'background',
-        paint: { 'background-color': '#050811' },
-      },
+      { id: 'bg', type: 'background', paint: { 'background-color': isLight ? '#F1F5F9' : '#050811' } },
       {
         id: 'esri-base',
         type: 'raster',
-        source: 'esri-dark-clean',
-        paint: {
-          'raster-opacity': 0.88,
-          'raster-brightness-min': 0.0,
-          'raster-brightness-max': 0.62,
-          'raster-contrast': 0.24,
-          'raster-saturation': -0.85,
-        },
+        source: 'esri-clean',
+        paint: isLight
+          ? { 'raster-opacity': 0.92, 'raster-contrast': 0.1 }
+          : { 'raster-opacity': 0.88, 'raster-brightness-max': 0.62, 'raster-contrast': 0.24, 'raster-saturation': -0.85 },
       },
     ],
   };
 }
 
-export function createBengaluruPulseMap(containerId, data, { onSelectStation, onHourTick } = {}) {
+export function createBengaluruPulseMap(containerId, data, { onSelectStation, onHourTick, initialTheme = 'dark' } = {}) {
   const maplibregl = window.maplibregl;
   const deck = window.deck;
-  if (!maplibregl) throw new Error('MapLibre GL failed to load');
-  if (!deck) throw new Error('Deck.gl failed to load');
+  if (!maplibregl || !deck) throw new Error('MapLibre GL / Deck.gl failed to load');
 
   const INITIAL_VIEW = {
     center: [77.602, 12.956],
-    zoom: 11.25,
+    zoom: 11.2,
     pitch: 32,
     bearing: -8,
   };
 
   const map = new maplibregl.Map({
     container: containerId,
-    style: createCleanDarkStyle(),
+    style: createCleanStyle(initialTheme),
     center: INITIAL_VIEW.center,
     zoom: INITIAL_VIEW.zoom,
     pitch: INITIAL_VIEW.pitch,
@@ -147,29 +135,37 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
   const anchorStations = data.metro.stations.filter((s) => ANCHOR_LABELS.has(s.name));
 
   let visibleStations = data.metro.stations;
-  let activeLineFilter = 'all';
   let selectedStationName = data.metro.stations[1]?.name || null;
-  let layerMode = 'both'; // 'metro' | 'both' | 'water'
-  let currentHourFloat = 18.0; // Start right at 18:00 (Bengaluru's peak crush hour!)
+  let layerMode = 'metro'; // 'metro' | 'both' | 'water'
+  let colorMode = 'tide'; // 'tide' (Cyan boarding vs Coral alighting) | 'line'
+  let theme = initialTheme;
+  let currentHourFloat = 9.0; // Start at 09:00 AM to immediately showcase Cyan origins vs Coral job hubs!
   let playing = true;
   let tripTime = 0;
   let lastFrameTs = performance.now();
-  let lastReportedHour = 18;
+  let lastReportedHour = 9;
 
-  const overlay = new deck.MapboxOverlay({
-    interleaved: false,
-    layers: [],
-  });
-
+  const overlay = new deck.MapboxOverlay({ interleaved: false, layers: [] });
   map.addControl(overlay);
 
-  function hourlyIntensity(station, hourFloat) {
+  function interpFlow(station, hourFloat) {
     const h0 = Math.floor(hourFloat) % 24;
     const h1 = (h0 + 1) % 24;
-    const frac = hourFloat - Math.floor(hourFloat);
-    const e0 = (station.hourly_avg_entries[h0] || 0) + (station.hourly_avg_exits[h0] || 0);
-    const e1 = (station.hourly_avg_entries[h1] || 0) + (station.hourly_avg_exits[h1] || 0);
-    return e0 * (1 - frac) + e1 * frac;
+    const f = hourFloat - Math.floor(hourFloat);
+    const entries = (station.hourly_avg_entries[h0] || 0) * (1 - f) + (station.hourly_avg_entries[h1] || 0) * f;
+    const exits = (station.hourly_avg_exits[h0] || 0) * (1 - f) + (station.hourly_avg_exits[h1] || 0) * f;
+    return { entries, exits, total: entries + exits };
+  }
+
+  function colorForStation(station, hourFloat) {
+    if (colorMode === 'line') return LINE_RGB[station.primary_line] || LINE_RGB.purple;
+    const { entries, exits } = interpFlow(station, hourFloat);
+    const total = entries + exits;
+    if (total < 10) return BALANCED_RGB;
+    const ratio = exits / Math.max(1, entries);
+    if (ratio >= 1.35) return CORAL_RGB; // Office / Destination flare
+    if (ratio <= 0.74) return CYAN_RGB; // Residential / Origin launchpad
+    return BALANCED_RGB;
   }
 
   function showTooltip(info) {
@@ -180,34 +176,35 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
     const obj = info.object;
     if (obj.code) {
       const hr = Math.floor(currentHourFloat);
-      const hrEntries = obj.hourly_avg_entries[hr] || 0;
-      const hrExits = obj.hourly_avg_exits[hr] || 0;
+      const en = obj.hourly_avg_entries[hr] || 0;
+      const ex = obj.hourly_avg_exits[hr] || 0;
+      const tag = ex > en * 1.3 ? 'NET ARRIVALS (CORAL)' : en > ex * 1.3 ? 'NET BOARDINGS (CYAN)' : 'BALANCED FLOW';
       tooltipEl.innerHTML = `
-        <div class="dt-kicker">#${obj.rank} · ${obj.code} · ${obj.commuter_profile}</div>
+        <div class="dt-kicker">#${obj.rank} · ${obj.code} · ${tag}</div>
         <div class="dt-title">${obj.short_name}</div>
-        <div class="dt-meta">${formatIndianNumber(obj.avg_daily_entries)}/day · At ${String(hr).padStart(2, '0')}:00 → ${formatIndianNumber(hrEntries)} in / ${formatIndianNumber(hrExits)} out</div>
+        <div class="dt-meta">${String(hr).padStart(2, '0')}:00 → <strong>${formatIndianNumber(en)}</strong> in / <strong>${formatIndianNumber(ex)}</strong> out · ${formatIndianNumber(obj.avg_daily_entries)}/day</div>
       `;
     } else if (obj.bbmp_ward_name) {
       tooltipEl.innerHTML = `
-        <div class="dt-kicker dt-water">IISc Critical Groundwater Ward</div>
-        <div class="dt-title">Ward #${obj.bbmp_ward_no}: ${obj.bbmp_ward_name}</div>
+        <div class="dt-kicker dt-water">IISc Critical Water Ward</div>
+        <div class="dt-title">#${obj.bbmp_ward_no} ${obj.bbmp_ward_name}</div>
         <div class="dt-meta">GBA ${obj.gba_corporation} · ${obj.gba_ward_name}</div>
       `;
     } else {
       tooltipEl.classList.add('hidden');
       return;
     }
-    tooltipEl.style.left = `${info.x + 14}px`;
-    tooltipEl.style.top = `${info.y - 12}px`;
+    tooltipEl.style.left = `${Math.min(window.innerWidth - 280, info.x + 14)}px`;
+    tooltipEl.style.top = `${Math.max(12, info.y - 12)}px`;
     tooltipEl.classList.remove('hidden');
   }
 
   function buildLayers() {
     const showMetro = layerMode === 'metro' || layerMode === 'both';
     const showWater = layerMode === 'water' || layerMode === 'both';
+    const hrBucket = Math.round(currentHourFloat * 4);
     const layers = [];
 
-    // 1. IISc 80 Groundwater Stress Wards — Smooth GPU Thermal Heatmap
     if (showWater) {
       layers.push(
         new deck.HeatmapLayer({
@@ -216,7 +213,7 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
           getPosition: (w) => [w.lng, w.lat],
           getWeight: 1,
           radiusPixels: layerMode === 'water' ? 54 : 42,
-          intensity: layerMode === 'water' ? 1.55 : 0.95,
+          intensity: layerMode === 'water' ? 1.55 : 0.9,
           threshold: 0.06,
           colorRange: [
             [159, 18, 57, 30],
@@ -228,20 +225,18 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
           ],
         }),
       );
-
-      // Subtle interactive dots for ward hover inspection in water-only mode
       if (layerMode === 'water') {
         layers.push(
           new deck.ScatterplotLayer({
             id: 'iisc-water-dots',
             data: data.groundwater.wards,
             getPosition: (w) => [w.lng, w.lat],
-            getRadius: 190,
+            getRadius: 180,
             radiusMinPixels: 3.5,
             radiusMaxPixels: 7,
-            getFillColor: [251, 113, 133, 195],
+            getFillColor: [251, 113, 133, 210],
             stroked: true,
-            getLineColor: [255, 241, 242, 170],
+            getLineColor: [255, 255, 255, 180],
             lineWidthMinPixels: 1,
             pickable: true,
             onHover: showTooltip,
@@ -251,101 +246,71 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
     }
 
     if (showMetro) {
-      const activePaths =
-        activeLineFilter === 'all'
-          ? linePaths
-          : linePaths.filter((lp) => lp.line === activeLineFilter);
-
-      const activeTrips =
-        activeLineFilter === 'all'
-          ? allTrips
-          : allTrips.filter((t) => t.line === activeLineFilter);
-
-      // 2. Crisp Architectural Corridor Base Tracks
       layers.push(
         new deck.PathLayer({
-          id: 'metro-tracks-glow',
-          data: activePaths,
+          id: 'metro-tracks-base',
+          data: linePaths,
           getPath: (d) => d.path,
-          getColor: (d) => [...d.color, 55],
+          getColor: (d) => [...d.color, theme === 'light' ? 115 : 85],
           widthUnits: 'pixels',
-          getWidth: 7,
+          getWidth: 2.5,
           capRounded: true,
           jointRounded: true,
         }),
-        new deck.PathLayer({
-          id: 'metro-tracks-core',
-          data: activePaths,
-          getPath: (d) => d.path,
-          getColor: (d) => [...d.color, 165],
-          widthUnits: 'pixels',
-          getWidth: 2,
-          capRounded: true,
-          jointRounded: true,
-        }),
-      );
-
-      // 3. LIVE Animated Commuter Light-Trails (TripsLayer)
-      layers.push(
         new deck.TripsLayer({
           id: 'metro-live-trips',
-          data: activeTrips,
+          data: allTrips,
           getPath: (d) => d.path,
           getTimestamps: (d) => d.timestamps,
           getColor: (d) => d.color,
-          opacity: 0.95,
+          opacity: 0.92,
           widthMinPixels: 3.4,
           rounded: true,
           fadeTrail: true,
           trailLength: 92,
           currentTime: tripTime,
         }),
-      );
-
-      // 4. Breathing Soft-Bloom Station Pulse Halos (sized by REAL ridership at currentHourFloat!)
-      layers.push(
         new deck.ScatterplotLayer({
           id: 'metro-pulse-halos',
           data: visibleStations,
           getPosition: (s) => [s.lng, s.lat],
           getRadius: (s) => {
-            const flow = hourlyIntensity(s, currentHourFloat);
-            return Math.max(130, Math.min(820, 95 + Math.sqrt(flow) * 9.8));
+            const { total } = interpFlow(s, currentHourFloat);
+            return Math.max(140, Math.min(860, 100 + Math.sqrt(total) * 10.4));
           },
-          radiusMinPixels: 5,
-          radiusMaxPixels: 34,
+          radiusMinPixels: 6,
+          radiusMaxPixels: 36,
           getFillColor: (s) => {
-            const rgb = LINE_RGB[s.primary_line] || LINE_RGB.purple;
-            return s.name === selectedStationName ? [255, 255, 255, 85] : [...rgb, 62];
+            const rgb = colorForStation(s, currentHourFloat);
+            return s.name === selectedStationName ? [...rgb, 115] : [...rgb, 66];
           },
           updateTriggers: {
-            getRadius: [Math.round(currentHourFloat * 4)],
-            getFillColor: [selectedStationName],
+            getRadius: [hrBucket],
+            getFillColor: [hrBucket, colorMode, selectedStationName],
           },
         }),
-      );
-
-      // 5. Crisp Interactive Station Nodes
-      layers.push(
         new deck.ScatterplotLayer({
           id: 'metro-station-cores',
           data: visibleStations,
           getPosition: (s) => [s.lng, s.lat],
           getRadius: (s) => {
-            const isSel = s.name === selectedStationName;
-            const flow = hourlyIntensity(s, currentHourFloat);
-            return (isSel ? 175 : 95) + Math.sqrt(flow) * 2.1;
+            const { total } = interpFlow(s, currentHourFloat);
+            return (s.name === selectedStationName ? 185 : 98) + Math.sqrt(total) * 2.1;
           },
-          radiusMinPixels: 3.8,
-          radiusMaxPixels: 13,
+          radiusMinPixels: 4,
+          radiusMaxPixels: 13.5,
           getFillColor: (s) =>
             s.name === selectedStationName
               ? [255, 255, 255, 255]
-              : [...(LINE_RGB[s.primary_line] || LINE_RGB.purple), 240],
+              : [...colorForStation(s, currentHourFloat), 245],
           stroked: true,
           getLineColor: (s) =>
-            s.name === selectedStationName ? [192, 132, 252, 255] : [5, 8, 17, 230],
-          lineWidthMinPixels: 1.5,
+            s.name === selectedStationName
+              ? [147, 51, 234, 255]
+              : theme === 'light'
+                ? [255, 255, 255, 230]
+                : [5, 8, 17, 230],
+          lineWidthMinPixels: 1.6,
           pickable: true,
           onHover: showTooltip,
           onClick: (info) => {
@@ -355,28 +320,25 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
             if (onSelectStation) onSelectStation(info.object);
           },
           updateTriggers: {
-            getRadius: [Math.round(currentHourFloat * 4), selectedStationName],
-            getFillColor: [selectedStationName],
-            getLineColor: [selectedStationName],
+            getRadius: [hrBucket, selectedStationName],
+            getFillColor: [hrBucket, colorMode, selectedStationName],
+            getLineColor: [selectedStationName, theme],
           },
         }),
-      );
-
-      // 6. ONLY 6 Clean Anchor Landmark Labels (zero map clutter!)
-      layers.push(
         new deck.TextLayer({
           id: 'metro-anchor-labels',
-          data: anchorStations.filter((s) => visibleStations.includes(s)),
+          data: anchorStations,
           getPosition: (s) => [s.lng, s.lat],
           getText: (s) => LABEL_SHORT[s.name] || s.short_name.toUpperCase(),
           getSize: 10.5,
-          getColor: [226, 232, 240, 210],
-          getPixelOffset: [0, -16],
+          getColor: theme === 'light' ? [15, 23, 42, 235] : [226, 232, 240, 220],
+          getPixelOffset: [0, -17],
           fontFamily: "'JetBrains Mono', monospace",
           fontWeight: 600,
           background: true,
-          getBackgroundColor: [5, 8, 17, 165],
+          getBackgroundColor: theme === 'light' ? [255, 255, 255, 205] : [5, 8, 17, 175],
           backgroundPadding: [5, 2],
+          updateTriggers: { getColor: [theme], getBackgroundColor: [theme] },
         }),
       );
     }
@@ -387,17 +349,14 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
   function animate(now) {
     const dt = Math.min(0.08, (now - lastFrameTs) / 1000);
     lastFrameTs = now;
-
-    // Smooth continuous transit light-particle flow
     tripTime = (tripTime + dt * 115) % LOOP_LENGTH;
 
-    // Advance 24-hour clock gently when playing (05:00 -> 23:00 loop)
     if (playing) {
-      currentHourFloat += dt * 0.55;
+      currentHourFloat += dt * 0.5;
       if (currentHourFloat >= 23.2) currentHourFloat = 5.0;
-      const wholeHour = Math.floor(currentHourFloat);
-      if (wholeHour !== lastReportedHour) {
-        lastReportedHour = wholeHour;
+      const whole = Math.floor(currentHourFloat);
+      if (whole !== lastReportedHour) {
+        lastReportedHour = whole;
         if (onHourTick) onHourTick(currentHourFloat);
       }
     }
@@ -412,74 +371,37 @@ export function createBengaluruPulseMap(containerId, data, { onSelectStation, on
     window.requestAnimationFrame(animate);
   });
 
-  function setHour(hr) {
-    currentHourFloat = Math.max(5, Math.min(23, Number(hr)));
-    lastReportedHour = Math.floor(currentHourFloat);
-    overlay.setProps({ layers: buildLayers() });
-    if (onHourTick) onHourTick(currentHourFloat);
-  }
-
-  function setPlaying(flag) {
-    playing = Boolean(flag);
-  }
-
-  function setLayerMode(mode) {
-    layerMode = mode;
-    overlay.setProps({ layers: buildLayers() });
-  }
-
-  function setLineFilter(line, filteredStations) {
-    activeLineFilter = line;
-    visibleStations = filteredStations;
-    overlay.setProps({ layers: buildLayers() });
-  }
-
-  function focusStation(station, filteredStations) {
-    selectedStationName = station.name;
-    if (filteredStations) visibleStations = filteredStations;
-    if (layerMode === 'water') layerMode = 'both';
-    overlay.setProps({ layers: buildLayers() });
-    map.flyTo({
-      center: [station.lng, station.lat],
-      zoom: 13.1,
-      pitch: 38,
-      bearing: -12,
-      duration: 900,
-    });
-  }
-
-  function focusWard(ward) {
-    layerMode = 'water';
-    overlay.setProps({ layers: buildLayers() });
-    map.flyTo({
-      center: [ward.lng, ward.lat],
-      zoom: 12.8,
-      pitch: 24,
-      duration: 850,
-    });
-  }
-
-  function resetView() {
-    map.flyTo({
-      center: INITIAL_VIEW.center,
-      zoom: INITIAL_VIEW.zoom,
-      pitch: INITIAL_VIEW.pitch,
-      bearing: INITIAL_VIEW.bearing,
-      duration: 800,
-    });
-  }
-
   return {
     map,
-    setHour,
+    setHour(hr) {
+      currentHourFloat = Math.max(5, Math.min(23, Number(hr)));
+      lastReportedHour = Math.floor(currentHourFloat);
+      overlay.setProps({ layers: buildLayers() });
+      if (onHourTick) onHourTick(currentHourFloat);
+    },
     getHour: () => currentHourFloat,
-    setPlaying,
+    setPlaying(flag) { playing = Boolean(flag); },
     isPlaying: () => playing,
-    setLayerMode,
+    setLayerMode(m) { layerMode = m; overlay.setProps({ layers: buildLayers() }); },
     getLayerMode: () => layerMode,
-    setLineFilter,
-    focusStation,
-    focusWard,
-    resetView,
+    setColorMode(m) { colorMode = m; overlay.setProps({ layers: buildLayers() }); },
+    getColorMode: () => colorMode,
+    setTheme(nextTheme) {
+      theme = nextTheme;
+      map.setStyle(createCleanStyle(nextTheme));
+      overlay.setProps({ layers: buildLayers() });
+    },
+    focusStation(station) {
+      selectedStationName = station.name;
+      if (layerMode === 'water') layerMode = 'both';
+      overlay.setProps({ layers: buildLayers() });
+      map.flyTo({ center: [station.lng, station.lat], zoom: 13.0, pitch: 38, bearing: -12, duration: 850 });
+    },
+    resetView() {
+      map.flyTo({ ...INITIAL_VIEW, duration: 750 });
+    },
+    resize() {
+      map.resize();
+    },
   };
 }

@@ -1,212 +1,288 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Namma Bengaluru Pulse — Animated 24h Civic Atlas</title>
-  <meta name="description" content="Animated Deck.gl & D3.js civic data art of Bengaluru: 33.8M BMRCL Namma Metro RTI hourly trips, ₹19,927 Cr BBMP Budget alluvial flow, IISc 80 groundwater wards, and grounded AI." />
+  <title>Namma Bengaluru Pulse — Interactive 24h Metro, AQI, Water &amp; Budget App</title>
+  <meta name="description" content="Interactive Bengaluru civic app: animated 24-hour Namma Metro RTI pulse, Compare Any 2 Areas with live Open-Meteo AQI & IISc groundwater risk, Best Time to Ride heatmap, and BBMP Tax-Rupee Treemap." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=5" />
+  <link rel="stylesheet" href="./styles.css?v=6" />
 </head>
 <body>
   <div id="error-banner" class="error-banner hidden" role="alert"></div>
 
-  <!-- ACT 1: FULL-VIEWPORT 100vh DECK.GL ANIMATED 24-HOUR PULSE -->
-  <section id="atlas-stage" class="atlas-stage">
-    <div id="bengaluru-map" class="atlas-map" aria-label="Animated Deck.gl Namma Metro and IISc Groundwater Pulse Map"></div>
-
-    <!-- Minimal Floating Top Bar -->
-    <header class="hud-top">
-      <div class="hud-brand glass">
+  <!-- Compact App Shell Header -->
+  <header class="app-bar">
+    <div class="app-bar-inner">
+      <a href="#pulse" class="brand">
         <span class="dot-trio" aria-hidden="true">
           <i class="d-purple"></i><i class="d-green"></i><i class="d-yellow"></i>
         </span>
-        <span class="hud-title">Namma Bengaluru Pulse</span>
-      </div>
+        <span class="brand-name">Namma Bengaluru Pulse</span>
+      </a>
 
-      <nav class="hud-nav glass" aria-label="Sections">
-        <a href="#ridgeline-section">Ridgeline</a>
-        <a href="#budget-section">₹19,927 Cr Flow</a>
-        <a href="#analyst-section" class="hud-ask"><i data-lucide="sparkles" class="ico"></i> Ask AI</a>
+      <nav class="tab-nav" aria-label="Primary tabs">
+        <a href="#pulse" class="tab-link active" data-tab="pulse"><i data-lucide="activity" class="ico"></i><span>24h Pulse</span></a>
+        <a href="#compare" class="tab-link" data-tab="compare"><i data-lucide="scale" class="ico"></i><span>Compare Areas</span></a>
+        <a href="#crowds" class="tab-link" data-tab="crowds"><i data-lucide="clock" class="ico"></i><span>Best Time</span></a>
+        <a href="#civic" class="tab-link" data-tab="civic"><i data-lucide="pie-chart" class="ico"></i><span>Tax Rupee</span></a>
+        <a href="#ask" class="tab-link" data-tab="ask"><i data-lucide="sparkles" class="ico"></i><span>Ask AI</span></a>
       </nav>
-    </header>
 
-    <!-- Sleek Floating Right Station Telemetry Card -->
-    <aside class="hud-inspector glass" aria-label="Station telemetry">
-      <div class="insp-search-wrap">
-        <i data-lucide="search" class="ico search-ico"></i>
-        <input id="station-jump-input" type="search" class="insp-search" list="station-datalist" placeholder="Fly to any of 83 stations…" aria-label="Jump to metro station" />
-        <datalist id="station-datalist"></datalist>
-      </div>
-      <div id="station-inspector-body"></div>
-      <div class="preset-strip">
-        <button type="button" id="preset-benniganahalli" class="pchip">#2 Benniganahalli</button>
-        <button type="button" id="preset-sai" class="pchip">10.6× Whitefield</button>
-        <button type="button" id="preset-majestic" class="pchip">#1 Majestic</button>
-      </div>
-    </aside>
-
-    <!-- Bottom-Center Cinematic 24-Hour Time Scrubber & Layer Dock -->
-    <div class="time-dock glass" role="region" aria-label="24-hour commuter pulse controls">
-      <button type="button" id="play-toggle-btn" class="play-btn" aria-label="Play or pause 24-hour pulse">
-        <i data-lucide="pause" class="ico"></i>
+      <button type="button" id="theme-toggle" class="icon-btn" title="Switch Dark / Light theme" aria-label="Toggle theme">
+        <i data-lucide="sun" class="ico"></i>
       </button>
+    </div>
+  </header>
 
-      <div class="clock-readout">
-        <div id="clock-time" class="clock-val mono">18:00</div>
-        <div id="clock-phase" class="clock-sub">EVENING CRUSH</div>
-      </div>
+  <main class="app-main">
+    <!-- TAB 1: #pulse — 24-HOUR LIVING BENGALURU METRO PULSE -->
+    <section id="panel-pulse" class="tab-panel active" data-panel="pulse">
+      <div class="pulse-stage">
+        <div id="bengaluru-map" class="pulse-map" aria-label="Animated 24-Hour Bengaluru Metro and Groundwater Map"></div>
 
-      <div class="scrubber-wrap">
-        <input id="hour-slider" type="range" min="5" max="23" step="0.25" value="18" class="hour-slider" aria-label="Scrub hour of day" />
-        <div class="slider-ticks mono">
-          <span>05:00</span><span>09:00 AM</span><span>13:00</span><span>18:00 PM</span><span>23:00</span>
+        <!-- Floating Top-Left Legend Pill -->
+        <div class="tide-legend glass" id="tide-legend">
+          <span class="tl-item"><i class="tl-dot dot-cyan"></i> Net Boardings (Origins)</span>
+          <span class="tl-item"><i class="tl-dot dot-coral"></i> Net Exits (Job Hubs)</span>
+          <button type="button" id="color-mode-btn" class="tl-switch">Lines View</button>
+        </div>
+
+        <!-- Floating Right Station Crowd Fingerprint Card -->
+        <aside class="pulse-card glass" aria-label="Station hourly fingerprint">
+          <div class="search-row">
+            <i data-lucide="search" class="ico s-ico"></i>
+            <input id="pulse-station-search" type="search" class="s-input" list="all-stations-list" placeholder="Search any of 83 stations…" aria-label="Search station" />
+            <datalist id="all-stations-list"></datalist>
+          </div>
+
+          <div id="pulse-station-body"></div>
+        </aside>
+
+        <!-- Bottom-Center 24-Hour Living Scrubber Dock -->
+        <div class="time-dock glass" role="region" aria-label="24-hour time scrubber">
+          <button type="button" id="play-toggle-btn" class="play-btn" aria-label="Play or pause 24-hour animation">
+            <i data-lucide="pause" class="ico"></i>
+          </button>
+
+          <div class="clock-box">
+            <div id="clock-time" class="clock-val mono">09:00</div>
+            <div id="clock-phase" class="clock-sub">MORNING SURGE</div>
+          </div>
+
+          <div class="slider-box">
+            <input id="hour-slider" type="range" min="5" max="23" step="0.25" value="9" class="hour-slider" aria-label="Hour of day" />
+            <div class="slider-ticks mono">
+              <span>5 AM</span><span>9 AM</span><span>1 PM</span><span>6 PM</span><span>11 PM</span>
+            </div>
+          </div>
+
+          <div class="riders-box">
+            <div id="live-riders-hr" class="riders-val mono">64,690</div>
+            <div class="riders-sub">RIDERS / HR</div>
+          </div>
+
+          <div class="dock-sep"></div>
+
+          <div class="dock-seg" role="group" aria-label="Map layer">
+            <button type="button" class="dseg active" data-layer-mode="metro">Metro</button>
+            <button type="button" class="dseg" data-layer-mode="both">Both</button>
+            <button type="button" class="dseg" data-layer-mode="water">Water</button>
+          </div>
         </div>
       </div>
+    </section>
 
-      <div class="live-flow">
-        <div id="live-riders-hr" class="flow-val mono">69,377</div>
-        <div class="flow-sub">RIDERS / HR</div>
+    <!-- TAB 2: #compare — COMPARE ANY 2 BENGALURU AREAS (LIVE AQI + CROWD + WATER) -->
+    <section id="panel-compare" class="tab-panel" data-panel="compare">
+      <div class="container">
+        <div class="compare-toolbar card">
+          <div class="picker-pair">
+            <div class="picker-box picker-a">
+              <label for="compare-a">Area A</label>
+              <select id="compare-a" class="select-ui"></select>
+            </div>
+            <span class="vs-badge">VS</span>
+            <div class="picker-box picker-b">
+              <label for="compare-b">Area B</label>
+              <select id="compare-b" class="select-ui"></select>
+            </div>
+          </div>
+
+          <div class="rivalry-row">
+            <div class="rivalry-chips">
+              <button type="button" class="rchip" data-pair="Whitefield (Kadugodi)|Indiranagar">Whitefield vs Indiranagar</button>
+              <button type="button" class="rchip" data-pair="Benniganahalli|Mahatma Gandhi Road">Benniganahalli vs MG Road</button>
+              <button type="button" class="rchip" data-pair="Jayanagar|Electronic City">Jayanagar vs Electronic City</button>
+              <button type="button" class="rchip" data-pair="Yeshwantpur|Nadaprabhu Kempegowda Station, Majestic">Yeshwantpur vs Majestic</button>
+            </div>
+            <button type="button" id="copy-verdict-btn" class="btn-outline-sm"><i data-lucide="share-2" class="ico"></i> Copy Verdict</button>
+          </div>
+        </div>
+
+        <div id="compare-verdict" class="verdict-banner"></div>
+
+        <!-- Side-by-Side Live Area Scorecards -->
+        <div id="compare-cards" class="compare-cards"></div>
+
+        <!-- Radar + 24h Crowd Overlay -->
+        <div class="two-col">
+          <article class="card viz-pad">
+            <div class="card-tag">5-AXIS CIVIC RADAR</div>
+            <h3>Head-to-Head Profile</h3>
+            <div id="chart-compare-radar" class="echart-md"></div>
+          </article>
+          <article class="card viz-pad">
+            <div class="card-tag">24-HOUR TOTAL STATION FLOW (ENTRIES + EXITS)</div>
+            <h3>Whose Rush Hour Hits Harder?</h3>
+            <div id="chart-compare-hourly" class="echart-md"></div>
+          </article>
+        </div>
       </div>
+    </section>
 
-      <div class="dock-divider"></div>
-
-      <div class="dock-layers" role="group" aria-label="Map layer mode">
-        <button type="button" class="dseg" data-layer-mode="metro">Metro</button>
-        <button type="button" class="dseg active" data-layer-mode="both">Both</button>
-        <button type="button" class="dseg" data-layer-mode="water">Water</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ACT 2: D3.JS COMMUTER RIDGELINE + WATER UNIT MATRIX & NCMC -->
-  <section id="ridgeline-section" class="gallery">
-    <div class="container">
-      <div class="kpi-strip">
-        <div class="kitem"><span class="knum text-purple" id="kpi-entries">33.84M</span><span class="klbl">RTI Entries (48d)</span></div>
-        <div class="kitem"><span class="knum text-green" id="kpi-peak">1.19M</span><span class="klbl">Peak Single Day</span></div>
-        <div class="kitem"><span class="knum text-sky">₹19,927 Cr</span><span class="klbl">BBMP FY 25–26</span></div>
-        <div class="kitem"><span class="knum text-crimson">47 / 80</span><span class="klbl">Water Wards in W+N</span></div>
-      </div>
-
-      <div class="art-grid">
-        <article class="art-card">
-          <div class="art-head">
+    <!-- TAB 3: #crowds — "BEST TIME TO RIDE" PLANNER & 83-STATION HEATMAP -->
+    <section id="panel-crowds" class="tab-panel" data-panel="crowds">
+      <div class="container">
+        <div class="planner-bar card">
+          <div class="planner-inputs">
             <div>
-              <span class="art-tag">D3.JS RIDGELINE · 24-HOUR STATION WAVES</span>
-              <h2>Morning Launchpads vs 6 PM Job Exodus</h2>
+              <label for="planner-station" class="mini-lbl">Your Metro Station</label>
+              <select id="planner-station" class="select-ui"></select>
             </div>
-            <div class="art-legend">
-              <span><i class="al-dot" style="background:#FB7185"></i> Job Hub (≥2× AM)</span>
-              <span><i class="al-dot" style="background:#38BDF8"></i> Residential Origin</span>
+            <div class="seg-ui" role="group" aria-label="Commute direction">
+              <button type="button" class="seg-u active" data-crowd-mode="entries">Boarding</button>
+              <button type="button" class="seg-u" data-crowd-mode="exits">Exiting</button>
             </div>
           </div>
-          <div id="d3-ridgeline" class="d3-host"></div>
-        </article>
+          <div id="planner-result" class="planner-tiles"></div>
+        </div>
 
-        <div class="side-stack">
-          <article class="art-card">
-            <span class="art-tag">IISC JAN 2025 · 1 DOT = 1 CRITICAL WARD (CLICK TO FLY)</span>
-            <h2>80 Groundwater-Stressed Wards</h2>
-            <div id="d3-water-matrix" class="d3-host"></div>
+        <article class="card viz-pad">
+          <div class="heat-head">
+            <div>
+              <div class="card-tag">BMRCL RTI HOURLY MATRIX (06:00 – 23:00) · CLICK ANY ROW TO PLAN</div>
+              <h3>Bengaluru Metro Crowd Heatmap</h3>
+            </div>
+            <div class="seg-ui" role="group" aria-label="Filter corridor">
+              <button type="button" class="seg-u active" data-heat-line="all">Top 25</button>
+              <button type="button" class="seg-u" data-heat-line="purple">Purple</button>
+              <button type="button" class="seg-u" data-heat-line="green">Green</button>
+              <button type="button" class="seg-u" data-heat-line="yellow">Yellow</button>
+            </div>
+          </div>
+          <div id="chart-crowd-heatmap" class="echart-heat"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 4: #civic — INTERACTIVE BBMP TAX-RUPEE EXPLORER & IISC WATER CRISIS -->
+    <section id="panel-civic" class="tab-panel" data-panel="civic">
+      <div class="container">
+        <div class="civic-top-grid">
+          <!-- Interactive My Property Tax Split -->
+          <article class="card viz-pad">
+            <div class="card-tag">INTERACTIVE TAX-RUPEE CALCULATOR · FY 2025–26 BE</div>
+            <div class="tax-head">
+              <h3>Where Does Your Property Tax Go?</h3>
+              <div class="tax-input-wrap">
+                <span class="mono">₹</span>
+                <input id="tax-amount-input" type="number" min="100" max="10000000" step="500" value="10000" class="tax-input mono" aria-label="Annual property tax in rupees" />
+              </div>
+            </div>
+            <div class="tax-presets">
+              <button type="button" class="rchip" data-tax="5000">₹5,000</button>
+              <button type="button" class="rchip active" data-tax="10000">₹10,000</button>
+              <button type="button" class="rchip" data-tax="25000">₹25,000</button>
+              <button type="button" class="rchip" data-tax="50000">₹50,000</button>
+            </div>
+            <div id="tax-split-bars" class="tax-bars"></div>
+            <div id="tax-shock-note" class="tax-shock-note"></div>
           </article>
 
-          <article class="art-card">
-            <span class="art-tag">512-DAY BMRCL TRACKER · OCT 2024 – DEC 2026</span>
-            <h2>NCMC Cards Surged 35.9×</h2>
-            <div id="d3-ticketing" class="d3-host"></div>
+          <!-- IISc 80 Groundwater Stress Wards -->
+          <article class="card viz-pad">
+            <div class="card-tag">IISC INTERIM REPORT II (JAN 2025) · 80 CRITICAL WARDS</div>
+            <h3>West + North Hold 58.8% (Not East)</h3>
+            <div id="chart-water-corp" class="echart-sm"></div>
           </article>
         </div>
-      </div>
-    </div>
-  </section>
 
-  <!-- ACT 3: D3.JS BBMP ALLUVIAL FLOW & TRUE-AREA CIRCLE SHOCK -->
-  <section id="budget-section" class="gallery gallery-alt">
-    <div class="container">
-      <article class="art-card alluvial-card">
-        <div class="art-head">
-          <div>
-            <span class="art-tag">D3.JS ALLUVIAL FLOW · BBMP BUDGET FY 2025–26 (BE)</span>
-            <h2>Where ₹19,927 Crore Comes From &amp; Goes</h2>
+        <!-- Full-Width Interactive Treemap / Sunburst with SPV Shadow Switch -->
+        <article class="card viz-pad">
+          <div class="heat-head">
+            <div>
+              <div class="card-tag">BBMP BUDGET FY 2025–26 · TOGGLE OFF-BUDGET SPV SHADOW</div>
+              <h3 id="treemap-title">BBMP Annual Outlay: ₹19,927 Crore</h3>
+            </div>
+            <div class="civic-controls">
+              <div class="seg-ui" role="group" aria-label="Include SPV">
+                <button type="button" class="seg-u active" data-spv-mode="off">On-Book (₹19.9k Cr)</button>
+                <button type="button" class="seg-u" data-spv-mode="on">+ SPV Shadow (₹93.5k Cr)</button>
+              </div>
+              <div class="seg-ui" role="group" aria-label="Chart type">
+                <button type="button" class="seg-u active" data-tree-view="treemap">Treemap</button>
+                <button type="button" class="seg-u" data-tree-view="sunburst">Sunburst</button>
+              </div>
+            </div>
           </div>
-          <span class="mono tag-pill text-crimson">Public Works 72% · Urban Forestry 0.3%</span>
+          <div id="chart-bbmp-treemap" class="echart-tree"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- TAB 5: #ask — GROUNDED CIVIC AI ANALYST -->
+    <section id="panel-ask" class="tab-panel" data-panel="ask">
+      <div class="container ask-wrap">
+        <div class="ask-head">
+          <div class="card-tag">GROUNDED CIVIC AI · ZERO-KEY LOCAL + OPTIONAL GEMINI</div>
+          <h2>Ask Bengaluru’s Verified Data</h2>
         </div>
-        <div id="d3-alluvial" class="d3-host"></div>
-      </article>
 
-      <div class="bubble-grid">
-        <article class="art-card">
-          <span class="art-tag">TRUE-AREA PROPORTIONAL SCALE</span>
-          <h2>The ₹73,600 Cr Off-Budget Shadow vs ₹51.69 Cr for Trees</h2>
-          <div id="d3-bubble-shock" class="d3-host"></div>
-        </article>
+        <form id="ai-form" class="spotlight-bar card">
+          <i data-lucide="sparkles" class="ico spot-ico"></i>
+          <input id="ai-input" type="text" class="spot-input" placeholder="Ask about any station, rush hour, BBMP budget, tunnels, or IISc water wards…" aria-label="Ask Bengaluru Civic AI" />
+          <button type="button" id="gemini-toggle-btn" class="icon-btn" title="Optional free Gemini API key" aria-label="Optional Gemini API key">
+            <i data-lucide="key-round" class="ico"></i>
+          </button>
+          <button type="submit" class="spot-submit">Ask</button>
+        </form>
 
-        <article class="art-card facts-card">
-          <span class="art-tag">VERIFIED BUDGET SHOCKS</span>
-          <div class="shock-list">
-            <div class="srow">
-              <div class="snum text-crimson">3.7×</div>
-              <div class="stxt"><strong>₹73,600 Cr</strong> of tunnel &amp; flyover mega-projects sit off-budget in an SPV (tunnels alone = ₹42,000 Cr).</div>
-            </div>
-            <div class="srow">
-              <div class="snum text-yellow">₹51.7 vs ₹60</div>
-              <div class="stxt">BBMP’s entire <strong>Urban Forestry</strong> budget (0.3%) is smaller than <strong>₹60 Cr</strong> for street dog maintenance.</div>
-            </div>
-            <div class="srow">
-              <div class="snum text-sky">69% → 40%</div>
-              <div class="stxt">Property Tax share of OSR collapsed as BBMP bets <strong>₹2,700 Cr</strong> on untested FAR &amp; Ad fees despite a <strong>23% avg receipts miss</strong>.</div>
-            </div>
-          </div>
-        </article>
+        <div id="gemini-key-drawer" class="gemini-drawer card hidden">
+          <input id="gemini-key-input" type="password" class="spot-input" placeholder="Paste optional free Google Gemini API key (browser localStorage only)…" aria-label="Gemini API key" />
+          <button type="button" id="gemini-save-btn" class="spot-submit">Save</button>
+          <button type="button" id="gemini-clear-btn" class="btn-outline-sm">Clear</button>
+        </div>
+
+        <div id="ai-prompt-chips" class="spot-chips"></div>
+        <div id="ai-output" aria-live="polite"></div>
+
+        <footer class="provenance-strip">
+          <div>Built by <a href="https://github.com/Diyu04/namma-bengaluru-pulse" target="_blank" rel="noopener noreferrer">Diya Bajaj (@Diyu04)</a> · 100% Real Public Data:</div>
+          <div id="sources-strip" class="src-links"></div>
+        </footer>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
 
-  <!-- ACT 4: SPOTLIGHT AI BAR -->
-  <section id="analyst-section" class="gallery">
-    <div class="container analyst-wrap">
-      <div class="analyst-head">
-        <span class="art-tag">GROUNDED CIVIC AI · ZERO-KEY LOCAL + OPTIONAL GEMINI</span>
-        <h2>Ask Bengaluru’s Real Data</h2>
-      </div>
-
-      <form id="ai-form" class="spotlight-bar glass">
-        <i data-lucide="sparkles" class="ico spot-ico"></i>
-        <input id="ai-input" type="text" class="spot-input" placeholder="Ask about any station, rush hour, BBMP budget, tunnels, or IISc water wards…" aria-label="Ask Bengaluru Civic AI Analyst" />
-        <button type="button" id="gemini-toggle-btn" class="icon-btn" title="Optional free Gemini API key" aria-label="Optional Gemini API key">
-          <i data-lucide="key-round" class="ico"></i>
-        </button>
-        <button type="submit" class="spot-submit">Ask</button>
-      </form>
-
-      <div id="gemini-key-drawer" class="gemini-drawer glass hidden">
-        <input id="gemini-key-input" type="password" class="spot-input" placeholder="Paste free Google Gemini API key (stays in browser localStorage)…" aria-label="Gemini API key" />
-        <button type="button" id="gemini-save-btn" class="spot-submit">Save</button>
-        <button type="button" id="gemini-clear-btn" class="pchip">Clear</button>
-      </div>
-
-      <div id="ai-prompt-chips" class="spot-chips"></div>
-      <div id="ai-output" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <footer class="mini-footer">
-    <div class="container footer-row">
-      <div><strong>Namma Bengaluru Pulse</strong> · Built by <a href="https://github.com/Diyu04/namma-bengaluru-pulse" target="_blank" rel="noopener noreferrer">Diya Bajaj (@Diyu04)</a></div>
-      <div id="sources-strip" class="footer-sources"></div>
-    </div>
-  </footer>
+  <!-- Mobile Bottom Navigation Dock -->
+  <nav class="mobile-dock" aria-label="Mobile tabs">
+    <a href="#pulse" class="mdock-item active" data-tab="pulse"><i data-lucide="activity" class="ico"></i><span>Pulse</span></a>
+    <a href="#compare" class="mdock-item" data-tab="compare"><i data-lucide="scale" class="ico"></i><span>Compare</span></a>
+    <a href="#crowds" class="mdock-item" data-tab="crowds"><i data-lucide="clock" class="ico"></i><span>Crowds</span></a>
+    <a href="#civic" class="mdock-item" data-tab="civic"><i data-lucide="pie-chart" class="ico"></i><span>Tax</span></a>
+    <a href="#ask" class="mdock-item" data-tab="ask"><i data-lucide="sparkles" class="ico"></i><span>Ask AI</span></a>
+  </nav>
 
   <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/deck.gl@8.9.36/dist.min.js" crossorigin=""></script>
-  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js" crossorigin=""></script>
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" crossorigin=""></script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" crossorigin=""></script>
-  <script type="module" src="./src/app.js?v=5"></script>
+  <script type="module" src="./src/app.js?v=6"></script>
 </body>
 </html>
