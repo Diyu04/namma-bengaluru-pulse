@@ -137,10 +137,10 @@ export function createBengaluruMap(containerId, data, { onSelectStation } = {}) 
   if (!maplibregl) throw new Error('MapLibre GL JS failed to load');
 
   const INITIAL_VIEW = {
-    center: [77.595, 12.956],
-    zoom: 10.9,
-    pitch: 48,
-    bearing: -16,
+    center: [77.604, 12.956],
+    zoom: 11.2,
+    pitch: 50,
+    bearing: -15,
   };
 
   const map = new maplibregl.Map({
