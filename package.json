@@ -1,0 +1,12 @@
+{
+  "name": "namma-bengaluru-pulse",
+  "version": "1.0.0",
+  "description": "Interactive Bengaluru Civic, Namma Metro & BBMP Budget Explorer + Grounded AI Analyst",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  },
+  "author": "Diya Bajaj <diyabajaj04@gmail.com>",
+  "license": "MIT"
+}

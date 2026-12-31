@@ -1,0 +1,84 @@
+rank,code,name,primary_line,lat,lng,active_days,total_entries,total_exits,avg_daily_entries,avg_weekday_entries,avg_weekend_entries,am_exit_entry_ratio,commuter_profile,peak_hour
+1,KGWA,"Nadaprabhu Kempegowda Station, Majestic",interchange,12.975708,77.572876,48,1649530,2211332,34365,33344,36845,1.0,Balanced / Transit Hub,18
+2,JTPM,Benniganahalli,purple,12.996516,77.668465,48,1250656,1129669,26055,27912,21547,0.43,Residential Origin,9
+3,IDN,Indiranagar,purple,12.978333,77.638664,48,1048936,1103506,21853,24110,16372,1.74,Balanced / Transit Hub,18
+4,MAGR,Mahatma Gandhi Road,purple,12.975526,77.60679,48,1007176,1035525,20983,21281,20259,6.85,Job Hub,18
+5,KRAM,Krishnarajapura,purple,12.999902,77.67767,48,904508,837452,18844,20777,14148,0.52,Balanced / Transit Hub,9
+6,SPGD,Mantri Square Sampige Road,green,12.990463,77.57073,48,796520,795168,16594,16423,17010,1.3,Balanced / Transit Hub,18
+7,CKPE,Chickpete,green,12.966897,77.574554,48,737856,791917,15372,13075,20950,2.43,Job Hub,18
+8,CBPK,Cubbon Park,purple,12.980958,77.59757,48,666237,661253,13880,15472,10015,4.69,Job Hub,18
+9,YPM,Yeshwantpur,green,13.023268,77.54987,48,666189,701024,13879,13892,13846,0.46,Balanced / Transit Hub,20
+10,BYPH,Baiyappanahalli,purple,12.990759,77.65236,48,644624,589900,13430,14913,9826,0.37,Residential Origin,9
+11,JYN,Jayanagar,green,12.929507,77.58015,48,642299,657133,13381,13775,12424,2.05,Job Hub,18
+12,NLC,National College,green,12.950527,77.57369,48,608137,630115,12670,13696,10177,1.7,Balanced / Transit Hub,16
+13,APRC,Konanakunte Cross,green,12.888967,77.56267,48,588313,578868,12257,12052,12753,0.4,Residential Origin,9
+14,BRCS,Krantivira Sangolli Rayanna Railway Station,purple,12.975877,77.56538,48,583732,659855,12161,12488,11367,0.37,Residential Origin,9
+15,BSNK,Banashankari,green,12.915221,77.5736,48,581044,588658,12105,12608,10885,0.96,Balanced / Transit Hub,9
+16,KDGD,Kadugodi Tree Park,purple,12.98565,77.74701,48,577262,532841,12026,13325,8871,0.24,Residential Origin,9
+17,TTY,Trinity,purple,12.973022,77.61702,48,572283,561788,11923,14549,5545,7.17,Job Hub,18
+18,VSWA,"Sir M. Visvesvaraya Stn., Central College",purple,12.97452,77.58422,48,567120,599224,11815,13831,6920,6.64,Job Hub,18
+19,SSFY,Sandal Soap Factory,green,13.014654,77.553986,48,564081,522013,11752,11293,12865,1.69,Balanced / Transit Hub,18
+20,VJN,Vijayanagar,purple,12.970956,77.53741,48,555086,608978,11564,12763,8653,0.24,Residential Origin,9
+21,VDSA,"Dr. B. R. Ambedkar Station, Vidhana Soudha",purple,12.978742,77.59164,48,552252,547770,11505,13359,7003,6.21,Job Hub,17
+22,DSH,Dasarahalli,green,13.043261,77.51255,48,546476,508282,11385,11842,10276,0.28,Residential Origin,9
+23,ITPL,Pattandur Agrahara,purple,12.987639,77.73777,48,528507,524370,11011,14183,3307,6.94,Job Hub,18
+24,RJNR,Rajajinagar,green,13.000525,77.54966,48,525598,555932,10950,11715,9093,0.59,Balanced / Transit Hub,9
+25,NGSA,Nagasandra,green,13.047954,77.500145,48,514876,424873,10727,10861,10400,0.28,Residential Origin,9
+26,MHLI,Mahalakshmi,green,13.008047,77.548805,48,480340,497017,10007,9463,11329,0.56,Balanced / Transit Hub,9
+27,JPN,Jaya Prakash Nagar,green,12.907475,77.57313,48,479922,476975,9998,10656,8401,0.57,Balanced / Transit Hub,9
+28,HSLI,"Sri Balagangadharanatha Swamiji Station, Hosahalli",purple,12.974293,77.54562,48,469223,403153,9775,11109,6538,0.2,Residential Origin,9
+29,KRMT,Krishna Rajendra Market,green,12.960879,77.57466,48,467181,460225,9733,10272,8425,2.08,Job Hub,16
+30,PUTH,Yelachenahalli,green,12.89605,77.57012,48,455265,443136,9485,10315,7468,0.41,Residential Origin,9
+31,HLRU,Halasuru,purple,12.976499,77.626686,48,432457,419506,9010,9940,6751,0.51,Balanced / Transit Hub,9
+32,VWIA,Seetharampalya,purple,12.980856,77.708786,48,424337,402450,8840,10320,5246,2.45,Job Hub,18
+33,SVRD,Swami Vivekananda Road,purple,12.985931,77.6449,48,421920,428683,8790,10143,5505,1.63,Balanced / Transit Hub,17
+34,SSHP,Sri Sathya Sai Hospital,purple,12.981195,77.72754,48,420722,407251,8765,11615,1844,10.56,Job Hub,18
+35,WHTM,Whitefield (Kadugodi),purple,12.995743,77.75795,48,412305,396602,8590,9413,6589,0.19,Residential Origin,9
+36,RVR,Rashtreeya Vidyalaya Road,interchange,12.921581,77.5802,48,410336,416942,8549,9161,7062,1.43,Balanced / Transit Hub,18
+37,AGPP,Attiguppe,purple,12.961893,77.53358,48,404285,387691,8423,9310,6267,0.21,Residential Origin,9
+38,MDVP,Singayyanapalya,purple,12.996545,77.69272,48,397049,399011,8272,8462,7810,0.91,Balanced / Transit Hub,18
+39,SECE,South End Circle,green,12.938257,77.580055,48,391385,374399,8154,9014,6064,2.99,Job Hub,18
+40,VDHP,Nallurahalli,purple,12.976641,77.724884,48,389966,386447,8124,9690,4321,4.0,Job Hub,18
+41,JLHL,Jalahalli,green,13.03941,77.51974,48,389110,382546,8106,8262,7728,0.61,Balanced / Transit Hub,9
+42,KDNH,Kundalahalli,purple,12.977594,77.71556,48,388503,390419,8094,9613,4404,4.15,Job Hub,17
+43,BIET,Madavara,green,13.057421,77.47281,48,376270,342852,7839,7852,7807,0.51,Balanced / Transit Hub,9
+44,YPI,Goraguntepalya,green,13.028332,77.54085,48,367845,323714,7663,8043,6742,1.04,Balanced / Transit Hub,18
+45,GDCP,Garudacharpalya,purple,12.99345,77.703674,48,364165,390672,7587,8765,4726,2.37,Job Hub,18
+46,APTS,Silk Institute,green,12.86173,77.52995,48,353240,294148,7359,7548,6901,0.62,Balanced / Transit Hub,9
+47,MIRD,Magadi Road,purple,12.975632,77.55535,48,352807,349607,7350,8006,5758,0.26,Residential Origin,9
+48,MLSD,Kengeri Bus Terminal,purple,12.914689,77.487854,48,348168,373425,7254,7448,6780,0.47,Balanced / Transit Hub,9
+49,DKIA,Hoodi,purple,12.988803,77.71133,48,338892,314954,7060,7494,6008,0.72,Balanced / Transit Hub,18
+50,LBGH,Lalbagh,green,12.946526,77.58002,48,334705,330184,6973,7024,6849,2.46,Job Hub,18
+51,BMSD,Delta Electronics Bommasandra,yellow,12.819394,77.68835,38,254530,253003,6698,6567,7065,0.81,Balanced / Transit Hub,18
+52,CLGA,Challaghatta,purple,12.897354,77.46129,48,311630,262883,6492,6504,6464,1.01,Balanced / Transit Hub,16
+53,MYRD,Mysore Road,purple,12.946718,77.53016,48,305651,270382,6368,7484,3657,0.32,Residential Origin,9
+54,ECTN,Infosys Foundation Konappana Agrahara,yellow,12.846413,77.671165,40,242093,212163,6052,6313,5365,1.2,Balanced / Transit Hub,18
+55,PATG,Pattanagere,purple,12.92425,77.49835,48,290167,273656,6045,7160,3337,1.38,Balanced / Transit Hub,16
+56,KGIT,Kengeri,purple,12.90791,77.47658,48,284593,145557,5929,6210,5248,0.2,Residential Origin,9
+57,SPRU,Srirampura,green,12.996525,77.563194,48,283090,279157,5898,6290,4944,0.35,Residential Origin,9
+58,RRRN,Rajarajeshwari Nagar,purple,12.9366,77.51968,48,281380,299228,5862,6378,4610,0.39,Residential Origin,9
+59,KVPR,Mahakavi Kuvempu Road,green,12.99853,77.5569,48,261460,255515,5447,5841,4490,0.28,Residential Origin,9
+60,VJRH,Vajarahalli,green,12.877437,77.54474,48,257117,258896,5357,5695,4534,0.49,Balanced / Transit Hub,9
+61,KLPK,Doddakallasandra,green,12.884643,77.55276,48,245810,240879,5121,5468,4278,0.33,Residential Origin,9
+62,SBJT,Central Silk Board,yellow,12.916582,77.62057,38,191715,185946,5045,5241,4498,1.22,Balanced / Transit Hub,18
+63,JDHP,Jayadeva Hospital,yellow,12.916731,77.59997,40,180626,166991,4516,5122,3100,1.83,Balanced / Transit Hub,18
+64,DJNR,Deepanjali Nagar,purple,12.952058,77.53701,48,212910,256612,4436,4726,3730,0.39,Residential Origin,9
+65,BGUC,Jnanabharathi,purple,12.935436,77.512405,48,205987,203378,4291,4770,3129,0.23,Residential Origin,9
+66,HSRL,Bommanahalli,yellow,12.910616,77.62648,38,162025,162037,4264,4310,4134,0.6,Balanced / Transit Hub,18
+67,PEYA,Peenya,green,13.033019,77.5332,48,193894,170588,4039,4490,2944,0.5,Balanced / Transit Hub,9
+68,JIDL,Chikkabidarakallu,green,13.052362,77.487915,48,193532,181916,4032,4287,3413,0.16,Residential Origin,9
+69,BTML,BTM Layout,yellow,12.916588,77.608116,38,142539,170237,3751,3706,3876,0.47,Balanced / Transit Hub,9
+70,ETCT,Electronic City,yellow,12.856505,77.66352,38,137857,142251,3628,3608,3684,1.08,Balanced / Transit Hub,16
+71,BSRD,Hosa Road,yellow,12.870749,77.65245,38,133589,135167,3516,3389,3870,0.32,Residential Origin,9
+72,MSRN,Kudlu Gate,yellow,12.889926,77.63921,39,136657,126495,3504,3548,3376,0.89,Balanced / Transit Hub,18
+73,OFDC,Hongasandra,yellow,12.901695,77.63199,39,112377,102813,2881,3001,2536,1.14,Balanced / Transit Hub,18
+74,TGTP,Thalaghattapura,green,12.87141,77.5384,48,137622,134447,2867,3058,2403,0.36,Residential Origin,9
+75,UWVL,Hopefarm Channasandra,purple,12.987343,77.7538,48,125464,124460,2614,2925,1858,0.36,Residential Origin,9
+76,HSKR,Huskur Road,yellow,12.839157,77.677376,39,88289,78010,2264,2223,2368,0.69,Balanced / Transit Hub,18
+77,NYHM,Pantharapalya - Nayandahalli,purple,12.941671,77.525116,48,108413,104724,2259,2328,2090,0.43,Residential Origin,9
+78,PYID,Peenya Industry,green,13.036318,77.52549,48,108224,100173,2255,2577,1471,0.8,Balanced / Transit Hub,18
+79,RGDT,Ragigudda,yellow,12.917081,77.5883,42,93722,92829,2231,2371,1882,1.52,Balanced / Transit Hub,18
+80,HBGI,Biocon Hebbagodi,yellow,12.829033,77.68137,38,62159,50979,1636,1629,1653,0.62,Balanced / Transit Hub,18
+81,CKBR,Singasandra,yellow,12.880818,77.644844,38,55792,54764,1468,1476,1445,0.44,Residential Origin,9
+82,MNJN,Manjunathanagara,green,13.05009,77.494446,48,58754,56396,1224,1257,1144,0.24,Residential Origin,8
+83,HOSR,Beratena Agrahara,yellow,12.863867,77.65786,38,28518,25314,750,775,682,0.92,Balanced / Transit Hub,18
