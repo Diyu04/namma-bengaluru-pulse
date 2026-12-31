@@ -1,33 +1,26 @@
 /**
- * Minimal, high-impact UI orchestrator for Namma Bengaluru Pulse.
- * Full-bleed 100vh 3D MapLibre stage + focused Apache ECharts visual story + Spotlight AI bar.
+ * Main orchestrator for Namma Bengaluru Pulse (Deck.gl Animated 24h Pulse + D3.js Data Art).
  */
 
+import { formatIndianNumber, formatHour } from './analytics.js?v=5';
+import { askCivicAnalyst } from './analyst.js?v=5';
+import { createBengaluruPulseMap } from './map.js?v=5';
 import {
-  formatIndianNumber,
-  formatHour,
-  filterStations,
-} from './analytics.js?v=4';
-import { askCivicAnalyst } from './analyst.js?v=4';
-import { createBengaluruMap } from './map.js?v=4';
-import {
-  renderStationHourlyChart,
-  renderSystemHourlyChart,
-  renderTicketingTrendChart,
-  renderBbmpSankeyChart,
-  renderBbmpDepartmentsChart,
-  renderBbmpReceiptsChart,
-  renderSpvChart,
-  renderGroundwaterChart,
-} from './charts.js?v=4';
+  renderStationSparkline,
+  renderCommuterRidgeline,
+  renderBudgetAlluvial,
+  renderBudgetBubbleShock,
+  renderWaterUnitMatrix,
+  renderTicketingD3,
+} from './d3viz.js?v=5';
 
 const STORAGE_KEY_GEMINI = 'nbp_gemini_api_key';
 
 const LINE_PILL = {
-  purple: { label: 'Purple', bg: 'rgba(192, 132, 252, 0.18)', text: '#E9D5FF', border: 'rgba(192, 132, 252, 0.45)' },
-  green: { label: 'Green', bg: 'rgba(52, 211, 153, 0.18)', text: '#A7F3D0', border: 'rgba(52, 211, 153, 0.45)' },
-  yellow: { label: 'Yellow', bg: 'rgba(250, 204, 21, 0.18)', text: '#FEF08A', border: 'rgba(250, 204, 21, 0.45)' },
-  interchange: { label: 'Interchange', bg: 'rgba(56, 189, 248, 0.18)', text: '#BAE6FD', border: 'rgba(56, 189, 248, 0.45)' },
+  purple: { label: 'Purple', bg: 'rgba(192,132,252,0.18)', text: '#E9D5FF', border: 'rgba(192,132,252,0.45)' },
+  green: { label: 'Green', bg: 'rgba(52,211,153,0.18)', text: '#A7F3D0', border: 'rgba(52,211,153,0.45)' },
+  yellow: { label: 'Yellow', bg: 'rgba(250,204,21,0.18)', text: '#FEF08A', border: 'rgba(250,204,21,0.45)' },
+  interchange: { label: 'Interchange', bg: 'rgba(56,189,248,0.18)', text: '#BAE6FD', border: 'rgba(56,189,248,0.45)' },
 };
 
 const COMPACT_PROMPTS = [
@@ -61,78 +54,59 @@ function lineBadgesHtml(lines) {
     .join('');
 }
 
+function phaseForHour(h) {
+  if (h >= 8 && h <= 10) return 'MORNING SURGE';
+  if (h >= 17 && h <= 19) return 'EVENING CRUSH';
+  if (h >= 11 && h <= 16) return 'MIDDAY FLOW';
+  if (h >= 20) return 'LATE RETURN';
+  return 'EARLY COMMUTE';
+}
+
 async function init() {
   const resp = await fetch('./data/processed/bengaluru_pulse_data.json');
-  if (!resp.ok) throw new Error(`Failed to load dataset (HTTP ${resp.status})`);
+  if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
   const data = await resp.json();
 
   const state = {
-    lineFilter: 'all',
     selectedStation: data.metro.stations[1], // #2 Benniganahalli
-    budgetView: 'sankey',
     geminiKey: window.localStorage.getItem(STORAGE_KEY_GEMINI) || '',
   };
 
-  let stationChart = null;
-  let mainBudgetChart = null;
+  let sparkCtrl = null;
 
-  // Populate quick KPIs
   const ms = data.metro.summary;
-  document.getElementById('kpi-metro-entries').textContent = `${(ms.rti_total_entries / 1_000_000).toFixed(2)}M`;
-  document.getElementById('kpi-peak-day').textContent = `${(ms.tracker_peak_day.total / 1_000_000).toFixed(2)}M`;
-  document.getElementById('kpi-line-share').textContent = `${data.metro.line_share_sep[0].share_pct.toFixed(1)}% / ${data.metro.line_share_sep[1].share_pct.toFixed(1)}%`;
-  document.getElementById('kpi-ncmc').textContent = `${ms.ncmc_growth_multiple}×`;
+  document.getElementById('kpi-entries').textContent = `${(ms.rti_total_entries / 1_000_000).toFixed(2)}M`;
+  document.getElementById('kpi-peak').textContent = `${(ms.tracker_peak_day.total / 1_000_000).toFixed(2)}M`;
 
-  // Populate station quick-jump datalist
-  const datalist = document.getElementById('station-datalist');
-  datalist.innerHTML = data.metro.stations
+  document.getElementById('station-datalist').innerHTML = data.metro.stations
     .map((s) => `<option value="${escapeHtml(s.short_name)}"></option>`)
     .join('');
 
-  // 1. 3D MapLibre GL Atlas
-  const mapCtrl = createBengaluruMap('bengaluru-map', data, {
+  const clockTimeEl = document.getElementById('clock-time');
+  const clockPhaseEl = document.getElementById('clock-phase');
+  const liveRidersEl = document.getElementById('live-riders-hr');
+  const hourSlider = document.getElementById('hour-slider');
+  const playBtn = document.getElementById('play-toggle-btn');
+
+  function syncClockUi(hrFloat) {
+    const h = Math.max(5, Math.min(23, Math.floor(hrFloat)));
+    clockTimeEl.textContent = `${String(h).padStart(2, '0')}:00`;
+    clockPhaseEl.textContent = phaseForHour(h);
+    const sysRow = data.metro.system_hourly[h];
+    if (sysRow) liveRidersEl.textContent = formatIndianNumber(sysRow.avg_entries);
+    if (document.activeElement !== hourSlider) hourSlider.value = String(hrFloat.toFixed(2));
+    if (sparkCtrl) sparkCtrl.updateCursor(hrFloat);
+  }
+
+  // 1. Deck.gl Animated 24h Pulse Map
+  const mapCtrl = createBengaluruPulseMap('bengaluru-map', data, {
     onSelectStation: (station) => {
       state.selectedStation = station;
       renderInspector(station);
     },
+    onHourTick: (hrFloat) => syncClockUi(hrFloat),
   });
 
-  function setLayerUi(mode) {
-    document.querySelectorAll('[data-layer-mode]').forEach((b) => {
-      b.classList.toggle('active', b.dataset.layerMode === mode);
-    });
-  }
-
-  document.querySelectorAll('[data-layer-mode]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const mode = btn.dataset.layerMode;
-      mapCtrl.setLayerMode(mode);
-      setLayerUi(mode);
-    });
-  });
-
-  document.querySelectorAll('[data-line-filter]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.lineFilter = btn.dataset.lineFilter;
-      document.querySelectorAll('[data-line-filter]').forEach((b) => b.classList.toggle('active', b === btn));
-      const filtered = filterStations(data.metro.stations, { line: state.lineFilter });
-      mapCtrl.setSelectedStation(state.selectedStation?.name, filtered);
-    });
-  });
-
-  const toggle3d = document.getElementById('map-toggle-3d');
-  toggle3d.addEventListener('click', () => {
-    const next = !mapCtrl.is3DMode();
-    mapCtrl.set3DMode(next);
-    toggle3d.classList.toggle('active', next);
-    toggle3d.textContent = next ? '3D' : '2D';
-  });
-
-  document.getElementById('map-reset-view').addEventListener('click', () => {
-    mapCtrl.resetView();
-  });
-
-  // Floating Station Inspector
   function renderInspector(station) {
     const box = document.getElementById('station-inspector-body');
     box.innerHTML = `
@@ -157,86 +131,106 @@ async function init() {
           <div class="ist-l">Peak Hr</div>
         </div>
       </div>
-      <div id="station-hourly-chart" class="echart-mini"></div>
+      <div id="station-sparkline"></div>
     `;
-    stationChart = renderStationHourlyChart(
-      document.getElementById('station-hourly-chart'),
+    sparkCtrl = renderStationSparkline(
+      document.getElementById('station-sparkline'),
       station,
-      stationChart,
+      mapCtrl.getHour(),
     );
   }
 
-  // Station jump input
+  // Time scrubber controls
+  hourSlider.addEventListener('input', () => {
+    mapCtrl.setPlaying(false);
+    playBtn.innerHTML = '<i data-lucide="play" class="ico"></i>';
+    if (window.lucide) window.lucide.createIcons();
+    mapCtrl.setHour(Number(hourSlider.value));
+  });
+
+  playBtn.addEventListener('click', () => {
+    const next = !mapCtrl.isPlaying();
+    mapCtrl.setPlaying(next);
+    playBtn.innerHTML = `<i data-lucide="${next ? 'pause' : 'play'}" class="ico"></i>`;
+    if (window.lucide) window.lucide.createIcons();
+  });
+
+  function setLayerUi(mode) {
+    document.querySelectorAll('[data-layer-mode]').forEach((b) => {
+      b.classList.toggle('active', b.dataset.layerMode === mode);
+    });
+  }
+
+  document.querySelectorAll('[data-layer-mode]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const m = btn.dataset.layerMode;
+      mapCtrl.setLayerMode(m);
+      setLayerUi(m);
+    });
+  });
+
+  // Jump to station
   const jumpInput = document.getElementById('station-jump-input');
   jumpInput.addEventListener('change', () => {
-    const val = jumpInput.value.trim().toLowerCase();
-    if (!val) return;
+    const q = jumpInput.value.trim().toLowerCase();
+    if (!q) return;
     const match = data.metro.stations.find(
-      (s) => s.short_name.toLowerCase() === val || s.name.toLowerCase().includes(val) || s.code.toLowerCase() === val,
+      (s) => s.short_name.toLowerCase() === q || s.name.toLowerCase().includes(q) || s.code.toLowerCase() === q,
     );
     if (!match) return;
     state.selectedStation = match;
-    const filtered = filterStations(data.metro.stations, { line: state.lineFilter });
-    mapCtrl.focusStation(match, filtered);
+    mapCtrl.focusStation(match, data.metro.stations);
     setLayerUi(mapCtrl.getLayerMode());
     renderInspector(match);
   });
 
-  // 3 One-Tap Story Camera Presets
-  document.getElementById('preset-benniganahalli').addEventListener('click', () => {
-    const st = data.metro.stations.find((s) => s.name === 'Benniganahalli');
+  function flyToNamed(name) {
+    const st = data.metro.stations.find((s) => s.name === name);
     if (!st) return;
     state.selectedStation = st;
     mapCtrl.focusStation(st, data.metro.stations);
     setLayerUi(mapCtrl.getLayerMode());
     renderInspector(st);
-  });
-
-  document.getElementById('preset-sai').addEventListener('click', () => {
-    const st = data.metro.stations.find((s) => s.name === 'Sri Sathya Sai Hospital');
-    if (!st) return;
-    state.selectedStation = st;
-    mapCtrl.focusStation(st, data.metro.stations);
-    setLayerUi(mapCtrl.getLayerMode());
-    renderInspector(st);
-  });
-
-  document.getElementById('preset-water').addEventListener('click', () => {
-    mapCtrl.setLayerMode('water');
-    setLayerUi('water');
-    mapCtrl.resetView();
-  });
-
-  // 2. Act 2 & Act 3 Apache ECharts Visuals
-  renderSystemHourlyChart(document.getElementById('chart-system-hourly'), data.metro.system_hourly);
-  renderTicketingTrendChart(document.getElementById('chart-ticketing'), data.metro.monthly_tracker);
-  renderSpvChart(document.getElementById('chart-bbmp-spv'), data.budget.spv_megaprojects);
-  renderGroundwaterChart(document.getElementById('chart-groundwater'), data.groundwater.by_corporation);
-
-  function renderMainBudgetVisual(view) {
-    const el = document.getElementById('chart-bbmp-main');
-    if (mainBudgetChart) {
-      mainBudgetChart.dispose();
-      mainBudgetChart = null;
-    }
-    if (view === 'sankey') {
-      mainBudgetChart = renderBbmpSankeyChart(el, data.budget);
-    } else if (view === 'treemap') {
-      mainBudgetChart = renderBbmpDepartmentsChart(el, data.budget.departments);
-    } else {
-      mainBudgetChart = renderBbmpReceiptsChart(el, data.budget.receipts_history, 'osr');
-    }
   }
 
-  document.querySelectorAll('[data-budget-view]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.budgetView = btn.dataset.budgetView;
-      document.querySelectorAll('[data-budget-view]').forEach((b) => b.classList.toggle('active', b === btn));
-      renderMainBudgetVisual(state.budgetView);
+  document.getElementById('preset-benniganahalli').addEventListener('click', () => flyToNamed('Benniganahalli'));
+  document.getElementById('preset-sai').addEventListener('click', () => flyToNamed('Sri Sathya Sai Hospital'));
+  document.getElementById('preset-majestic').addEventListener('click', () => flyToNamed('Nadaprabhu Kempegowda Station, Majestic'));
+
+  // 2. Bespoke D3.js Data Art Gallery
+  function renderAllD3() {
+    renderCommuterRidgeline(document.getElementById('d3-ridgeline'), data.metro.stations, {
+      onSelectStation: (st) => {
+        state.selectedStation = st;
+        mapCtrl.focusStation(st, data.metro.stations);
+        setLayerUi(mapCtrl.getLayerMode());
+        renderInspector(st);
+        document.getElementById('atlas-stage').scrollIntoView({ behavior: 'smooth' });
+      },
     });
+    renderWaterUnitMatrix(document.getElementById('d3-water-matrix'), data.groundwater, {
+      onSelectWard: (w) => {
+        mapCtrl.focusWard(w);
+        setLayerUi('water');
+        document.getElementById('atlas-stage').scrollIntoView({ behavior: 'smooth' });
+      },
+    });
+    renderTicketingD3(document.getElementById('d3-ticketing'), data.metro.monthly_tracker);
+    renderBudgetAlluvial(document.getElementById('d3-alluvial'), data.budget);
+    renderBudgetBubbleShock(document.getElementById('d3-bubble-shock'));
+  }
+
+  renderAllD3();
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    window.clearTimeout(resizeTimer);
+    resizeTimer = window.setTimeout(() => {
+      renderAllD3();
+      if (state.selectedStation) renderInspector(state.selectedStation);
+    }, 200);
   });
 
-  // 3. Act 4 Minimal Spotlight AI Analyst
+  // 3. Spotlight AI Analyst
   const chipsEl = document.getElementById('ai-prompt-chips');
   chipsEl.innerHTML = COMPACT_PROMPTS.map(
     (p) => `<button type="button" class="prompt-chip" data-q="${escapeHtml(p.q)}">${escapeHtml(p.label)}</button>`,
@@ -276,7 +270,6 @@ async function init() {
       .slice(0, 4)
       .map((c) => `<div class="cite-pill"><strong>${escapeHtml(c.row)}</strong><span>${escapeHtml(c.metric)}</span></div>`)
       .join('');
-
     aiOutput.innerHTML = `
       <div class="ai-answer-card">
         <div class="ai-answer-meta">${mode}</div>
@@ -297,7 +290,7 @@ async function init() {
     if (btn) runQuery(btn.dataset.q);
   });
 
-  // Compact Source Links in Footer
+  // Footer source strip
   const sourceLabels = [
     { key: 'station-hourly.csv.zip', label: 'BMRCL RTI (Aug–Sep 2025)' },
     { key: 'bmrcl-gtfs-stops.txt', label: 'BMRCL GTFS' },
@@ -308,16 +301,13 @@ async function init() {
   document.getElementById('sources-strip').innerHTML = sourceLabels
     .map((item) => {
       const src = data.sources[item.key];
-      return src
-        ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)}</a>`
-        : '';
+      return src ? `<a href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.label)}</a>` : '';
     })
     .join('');
 
-  // Initial renders
   syncKeyUi();
+  syncClockUi(18);
   renderInspector(state.selectedStation);
-  renderMainBudgetVisual('sankey');
   runQuery(COMPACT_PROMPTS[0].q);
 
   if (window.lucide) window.lucide.createIcons();

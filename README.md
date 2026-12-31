@@ -21,9 +21,8 @@ Namma Bengaluru Pulse unites **100% real, verified public civic datasets** (zero
 
 ## Key Features
 
-- **Interactive 3D MapLibre GL Bengaluru Atlas:** All 83 operational Namma Metro stations (Purple, Green, and Yellow lines) rendered as 3D extruded ridership towers over dark vector tiles (`OpenFreeMap`), with a 3D/2D camera toggle and a 3-way layer toggle (`Namma Metro (83)` | `Overlay Both` | `IISc Water Wards (80)` with WebGL heatmap).
-- **Live Station Inspector:** Click any 3D station tower or table row to inspect weekday/weekend splits, AM exit/entry tidal ratios, peak hour, and its 24-hour Apache ECharts entry vs exit curve.
-- **BBMP Budget 2025–26 Explorer (Apache ECharts 5):** Interactive **Sankey money-flow diagram**, proportional **Treemap**, 24-hour **Radial Commuter Clock**, 7-year receipts & OSR flip, ₹73,600 Cr SPV mega-projects shadow, and searchable tables.
+- **Animated Deck.gl 24-Hour Bengaluru Pulse:** Full-viewport label-free dark canvas (`Esri World Dark Gray Base` + `MapLibre GL`) overlaid with Deck.gl animated `TripsLayer` commuter light-trails, breathing `ScatterplotLayer` station halos driven by real hourly RTI ridership, a live 24-hour time scrubber (`05:00 -> 23:00`), and a GPU `HeatmapLayer` for IISc's 80 groundwater-stressed wards.
+- **Bespoke D3.js v7 Data Art:** Custom SVG **Commuter Ridgeline** (contrasting morning residential launchpads vs 6 PM job-hub exodus across 12 stations), **80-Ward Interactive Unit Dot Matrix**, **512-day NCMC 35.9x curve**, **BBMP ₹19,927 Cr Alluvial Ribbon Flow**, and **True-Area Proportional Circles** comparing ₹73,600 Cr off-budget SPV projects against ₹51.69 Cr for Urban Forestry.
 - **Grounded Civic AI Analyst:** Works immediately in **Zero-Key Local Mode** with deterministic exact row citations across all datasets, and optionally supports a user-supplied free Google Gemini API key (`gemini-2.0-flash`, stored only in browser `localStorage`) grounded strictly in retrieved data rows.
 
 ---
