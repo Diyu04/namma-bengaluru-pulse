@@ -7,9 +7,9 @@ import {
   formatIndianNumber,
   formatHour,
   filterStations,
-} from './analytics.js';
-import { askCivicAnalyst } from './analyst.js';
-import { createBengaluruMap } from './map.js';
+} from './analytics.js?v=4';
+import { askCivicAnalyst } from './analyst.js?v=4';
+import { createBengaluruMap } from './map.js?v=4';
 import {
   renderStationHourlyChart,
   renderSystemHourlyChart,
@@ -19,7 +19,7 @@ import {
   renderBbmpReceiptsChart,
   renderSpvChart,
   renderGroundwaterChart,
-} from './charts.js';
+} from './charts.js?v=4';
 
 const STORAGE_KEY_GEMINI = 'nbp_gemini_api_key';
 
