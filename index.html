@@ -4,14 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Namma Bengaluru Pulse — Interactive 24h Metro, AQI, Water &amp; Budget App</title>
-  <meta name="description" content="Interactive Bengaluru civic app: animated 24-hour Namma Metro RTI pulse, Compare Any 2 Areas with live Open-Meteo AQI & IISc groundwater risk, Best Time to Ride heatmap, and BBMP Tax-Rupee Treemap." />
+  <meta name="description" content="Watch Bengaluru breathe hour-by-hour across 33.8M BMRCL RTI trips, compare any 2 areas with live AQI & IISc groundwater risk, find the best time to ride, and see where your BBMP property tax goes." />
+
+  <!-- OpenGraph / LinkedIn / WhatsApp Preview Card -->
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://diyu04.github.io/namma-bengaluru-pulse/" />
+  <meta property="og:title" content="Namma Bengaluru Pulse — 24h Living Metro, Live AQI, Water &amp; BBMP Tax App" />
+  <meta property="og:description" content="Interactive Bengaluru civic app built on 187,896 real BMRCL RTI hourly rows, live Open-Meteo AQI, IISc's 80 groundwater-stressed wards, and the ₹19,927 Cr BBMP Budget 2025-26." />
+  <meta property="og:image" content="https://diyu04.github.io/namma-bengaluru-pulse/assets/og-preview.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+
+  <!-- X / Twitter Large Summary Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:url" content="https://diyu04.github.io/namma-bengaluru-pulse/" />
+  <meta name="twitter:title" content="Namma Bengaluru Pulse — 24h Living Metro, Live AQI &amp; BBMP Tax App" />
+  <meta name="twitter:description" content="Watch Bengaluru's 33.8M RTI metro trips flip from 9 AM to 6 PM, compare any 2 neighbourhoods with live AQI & IISc water stress, and split your BBMP property tax rupee by rupee." />
+  <meta name="twitter:image" content="https://diyu04.github.io/namma-bengaluru-pulse/assets/og-preview.png" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css" crossorigin="" />
-  <link rel="stylesheet" href="./styles.css?v=6" />
+  <link rel="stylesheet" href="./styles.css?v=7" />
 </head>
 <body>
   <div id="error-banner" class="error-banner hidden" role="alert"></div>
@@ -121,7 +137,11 @@
               <button type="button" class="rchip" data-pair="Jayanagar|Electronic City">Jayanagar vs Electronic City</button>
               <button type="button" class="rchip" data-pair="Yeshwantpur|Nadaprabhu Kempegowda Station, Majestic">Yeshwantpur vs Majestic</button>
             </div>
-            <button type="button" id="copy-verdict-btn" class="btn-outline-sm"><i data-lucide="share-2" class="ico"></i> Copy Verdict</button>
+            <div class="share-actions">
+              <button type="button" id="copy-verdict-btn" class="btn-outline-sm"><i data-lucide="copy" class="ico"></i> Copy</button>
+              <a id="share-x-btn" class="btn-outline-sm" target="_blank" rel="noopener noreferrer"><i data-lucide="send" class="ico"></i> Share on X</a>
+              <a id="share-li-btn" class="btn-outline-sm" target="_blank" rel="noopener noreferrer"><i data-lucide="share-2" class="ico"></i> LinkedIn</a>
+            </div>
           </div>
         </div>
 
@@ -283,6 +303,6 @@
   <script src="https://cdn.jsdelivr.net/npm/deck.gl@8.9.36/dist.min.js" crossorigin=""></script>
   <script src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js" crossorigin=""></script>
   <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" crossorigin=""></script>
-  <script type="module" src="./src/app.js?v=6"></script>
+  <script type="module" src="./src/app.js?v=7"></script>
 </body>
 </html>

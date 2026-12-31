@@ -537,10 +537,18 @@ body {
 
 .rchip:hover, .rchip.active { border-color: var(--purple); color: var(--ink); background: rgba(147, 51, 234, 0.14); }
 
+.share-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
 .btn-outline-sm {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  text-decoration: none;
   font-family: inherit;
   font-size: 0.76rem;
   font-weight: 600;

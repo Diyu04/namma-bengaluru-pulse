@@ -273,9 +273,32 @@ async function init() {
   // ==========================================================
   // TAB 2 (#compare): COMPARE ANY 2 BENGALURU AREAS
   // ==========================================================
+  function getCompareShareUrl() {
+    const base = `${window.location.origin}${window.location.pathname}`;
+    return `${base}#compare?a=${encodeURIComponent(state.compareA.code)}&b=${encodeURIComponent(state.compareB.code)}`;
+  }
+
+  function updateShareLinks(verdictText) {
+    const shareUrl = getCompareShareUrl();
+    const xBtn = document.getElementById('share-x-btn');
+    const liBtn = document.getElementById('share-li-btn');
+    const tweetText = `${state.compareA.short_name} vs ${state.compareB.short_name} on Namma Bengaluru Pulse: ${verdictText}`;
+    if (xBtn) {
+      xBtn.href = `https://twitter.com/intent/tweet?text=${encodeURIComponent(tweetText)}&url=${encodeURIComponent(shareUrl)}`;
+    }
+    if (liBtn) {
+      liBtn.href = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}`;
+    }
+  }
+
   async function renderCompareTab() {
     const comp = compareTwoStations(state.compareA, state.compareB, data.groundwater.wards, stations);
     document.getElementById('compare-verdict').textContent = comp.verdict;
+    updateShareLinks(comp.verdict);
+    if (state.activeTab === 'compare') {
+      const targetHash = `#compare?a=${encodeURIComponent(state.compareA.code)}&b=${encodeURIComponent(state.compareB.code)}`;
+      if (window.location.hash !== targetHash) window.history.replaceState(null, '', targetHash);
+    }
 
     const renderAreaCard = (side, cls, slotId) => {
       const s = side.station;
@@ -358,11 +381,11 @@ async function init() {
 
   const copyVerdictBtn = document.getElementById('copy-verdict-btn');
   copyVerdictBtn.addEventListener('click', async () => {
-    const txt = `${document.getElementById('compare-verdict').textContent} — https://diyu04.github.io/namma-bengaluru-pulse/#compare`;
+    const txt = `${document.getElementById('compare-verdict').textContent} ${getCompareShareUrl()}`;
     try {
       await navigator.clipboard.writeText(txt);
       copyVerdictBtn.textContent = 'Copied!';
-      setTimeout(() => { copyVerdictBtn.innerHTML = '<i data-lucide="share-2" class="ico"></i> Copy Verdict'; if (window.lucide) window.lucide.createIcons(); }, 1600);
+      setTimeout(() => { copyVerdictBtn.innerHTML = '<i data-lucide="copy" class="ico"></i> Copy'; if (window.lucide) window.lucide.createIcons(); }, 1600);
     } catch {
       copyVerdictBtn.textContent = 'Ready to share';
     }
@@ -568,10 +591,31 @@ async function init() {
   // ==========================================================
   // HASH ROUTER & DARK/LIGHT THEME TOGGLE
   // ==========================================================
+  function parseHash() {
+    const raw = window.location.hash.replace(/^#/, '');
+    const [tabPart, queryPart] = raw.split('?');
+    const tab = VALID_TABS.includes(tabPart) ? tabPart : 'pulse';
+    const params = new URLSearchParams(queryPart || '');
+    return { tab, params };
+  }
+
+  function applyCompareParams(params) {
+    const codeA = params.get('a');
+    const codeB = params.get('b');
+    if (codeA) {
+      const sa = stations.find((s) => s.code.toLowerCase() === codeA.toLowerCase() || s.short_name.toLowerCase() === codeA.toLowerCase());
+      if (sa) { state.compareA = sa; selA.value = sa.name; }
+    }
+    if (codeB) {
+      const sb = stations.find((s) => s.code.toLowerCase() === codeB.toLowerCase() || s.short_name.toLowerCase() === codeB.toLowerCase());
+      if (sb) { state.compareB = sb; selB.value = sb.name; }
+    }
+  }
+
   function switchTab(tabName) {
     const target = VALID_TABS.includes(tabName) ? tabName : 'pulse';
     state.activeTab = target;
-    if (window.location.hash !== `#${target}`) {
+    if (target !== 'compare' && window.location.hash !== `#${target}`) {
       window.history.replaceState(null, '', `#${target}`);
     }
 
@@ -593,8 +637,9 @@ async function init() {
   }
 
   window.addEventListener('hashchange', () => {
-    const h = window.location.hash.replace('#', '');
-    switchTab(h || 'pulse');
+    const { tab, params } = parseHash();
+    if (tab === 'compare') applyCompareParams(params);
+    switchTab(tab);
   });
 
   document.querySelectorAll('[data-tab]').forEach((a) => {
@@ -629,8 +674,9 @@ async function init() {
   renderPulseStationCard(state.selectedStation);
   runQuery(COMPACT_PROMPTS[0].q);
 
-  const initialHash = window.location.hash.replace('#', '');
-  switchTab(VALID_TABS.includes(initialHash) ? initialHash : 'pulse');
+  const initRoute = parseHash();
+  if (initRoute.tab === 'compare') applyCompareParams(initRoute.params);
+  switchTab(initRoute.tab);
   if (window.lucide) window.lucide.createIcons();
 }
 
